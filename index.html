@@ -51,7 +51,24 @@
     -webkit-font-smoothing: antialiased;
   }
   button, input, select { font: inherit; }
-  .topo { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:20px; }
+  .topo { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin:4px 0 22px; padding:0 1px 17px; border-bottom:1px solid var(--borda); }
+  .marca h1 { letter-spacing:-.055em; }
+  .card { transition:border-color .18s ease, box-shadow .18s ease; }
+  .card:focus-within { border-color:color-mix(in srgb, var(--azul) 36%, var(--borda)); }
+  .secao-titulo { letter-spacing:-.015em; }
+  button { touch-action:manipulation; }
+  .secundario:hover:not(:disabled) { border-color:color-mix(in srgb, var(--azul) 55%, var(--borda)); }
+  .primario { letter-spacing:.005em; }
+  .grade-paginas { align-items:flex-start; }
+  .pag { transition:border-color .15s ease, background .15s ease; }
+  .pag.sel { background:color-mix(in srgb, var(--verde) 5%, var(--superficie2)); }
+  #compatibilidade { margin:10px 0 0; }
+  #compatibilidade.erro { color:var(--perigo); }
+  #compatibilidade.ok { color:var(--verde); }
+  .saida { scroll-margin-top:16px; }
+  a.dl { overflow-wrap:anywhere; }
+  button:disabled { cursor:not-allowed; }
+
   .marca { min-width:0; }
   .sobretitulo { margin:0 0 5px; color:var(--texto2); font-size:.72rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
   h1 { margin:0; font-size:clamp(1.8rem, 7vw, 2.35rem); line-height:1.05; letter-spacing:-.045em; font-weight:760; }
@@ -110,18 +127,11 @@
   #status { margin:10px 0 0; }
   .status-erro { color:var(--perigo) !important; }
   .status-ok { color:var(--verde) !important; }
-  .codec-row { display:flex; justify-content:flex-end; align-items:center; gap:9px; margin:15px 0 0; }
-  .codec-row label { margin:0; color:var(--texto2); font-size:.78rem; font-weight:700; }
-  .codec-row select { width:auto; min-width:145px; min-height:36px; padding:6px 30px 6px 10px; border-radius:9px; font-size:.82rem; font-weight:700; }
-  .codec-info { margin:6px 0 0; color:var(--texto2); font-size:.76rem; line-height:1.4; text-align:right; }
-  .codec-info.aviso { color:var(--amarelo); }
-  .codec-info.erro { color:var(--perigo); }
-  .saida { display:grid; gap:10px; margin-top:12px; }
-  a.dl { display:block; position:relative; width:100%; padding:14px 16px; border:1px solid #218b57; border-radius:11px; background:linear-gradient(135deg, #16864f, #116b40); color:#fff; text-align:left; text-decoration:none; font-weight:760; line-height:1.4; box-shadow:0 4px 12px rgba(17,107,64,.2); transition:filter .15s ease, transform .12s ease, box-shadow .15s ease; }
-  a.dl::after { content:'↓'; position:absolute; right:16px; top:12px; width:28px; height:28px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.35); border-radius:8px; background:rgba(255,255,255,.12); font-size:1.1rem; }
-  a.dl:hover { filter:brightness(1.1); box-shadow:0 6px 16px rgba(17,107,64,.28); }
-  a.dl:active { transform:scale(.99); filter:brightness(.94); }
-  .dl-sub { display:block; max-width:calc(100% - 38px); margin-top:5px; color:rgba(255,255,255,.84); font-size:.77rem; font-weight:500; line-height:1.45; }
+  .saida { display:grid; gap:9px; margin-top:12px; }
+  a.dl { display:block; width:100%; padding:13px 15px; border:1px solid color-mix(in srgb, var(--verde) 55%, var(--borda)); border-radius:10px; background:var(--superficie2); color:var(--texto); text-align:left; text-decoration:none; font-weight:680; line-height:1.4; transition:border-color .15s ease, background .15s ease; }
+  a.dl:hover { border-color:var(--verde); background:color-mix(in srgb, var(--verde) 8%, var(--superficie2)); }
+  a.dl:active { transform:scale(.99); }
+  .dl-sub { display:block; margin-top:3px; color:var(--texto2); font-size:.8rem; font-weight:450; }
   .spinner { display:inline-block; width:15px; height:15px; margin-right:8px; border:2px solid rgba(255,255,255,.85); border-top-color:transparent; border-radius:50%; animation:gira .8s linear infinite; vertical-align:-3px; }
   @keyframes gira { to { transform:rotate(360deg); } }
   [hidden] { display:none !important; }
@@ -129,8 +139,6 @@
     body { padding-right:13px; padding-left:13px; }
     .card { padding:15px; border-radius:14px; }
     .pag { width:calc(33.333% - 7px); min-width:0; }
-    .codec-row { gap:7px; }
-    .codec-row select { min-width:136px; }
     #enquadro { max-height:60vh; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -193,16 +201,8 @@
     <div class="rotulos"><span>Arquivo menor</span><span>Mais qualidade</span></div>
     <label for="mbps">Ou informe a taxa de bits (Mbps)</label>
     <input type="number" id="mbps" min="8" max="35" step="0.5" inputmode="decimal">
+    <p id="compatibilidade" class="nota" aria-live="polite">A compatibilidade de exportação será verificada ao carregar um vídeo.</p>
     <p id="estimativa" aria-live="polite"></p>
-    <div class="codec-row">
-      <label for="codec">Codec de saída</label>
-      <select id="codec" aria-describedby="codecInfo">
-        <option value="avc">H.264 (AVC)</option>
-        <option value="hevc">H.265 (HEVC)</option>
-        <option value="auto">Automático</option>
-      </select>
-    </div>
-    <p id="codecInfo" class="codec-info" aria-live="polite">Verificando codecs disponíveis neste navegador…</p>
     <button id="go" class="primario" type="button" disabled><span class="spinner" id="spin" hidden></span><span id="btnTxt">Gerar vídeos</span></button>
     <button id="cancelar" class="secundario" type="button" hidden disabled>Cancelar processamento</button>
     <p class="nota">O processamento acontece no seu aparelho, sem enviar o vídeo para um servidor. Mantenha esta página aberta e, de preferência, em primeiro plano. O navegador pode limitar tarefas em segundo plano.</p>
@@ -234,6 +234,8 @@ const Q_MIN = 8;
 const Q_MAX = 35;
 const AUDIO_BITRATE = 192000;
 const FPS_EXPORTACAO = 60;
+const PREVIEW_MAX_LARGURA = 2160;
+const PREVIEW_MAX_ALTURA = 1800;
 
 let urlOrigem = null;
 let nomeBase = 'video';
@@ -253,6 +255,9 @@ let urlsDownloads = [];
 let audioContexto = null;
 let audioSourceNode = null;
 let audioMonitor = null;
+let audioResumePromise = null;
+let taxaReferenciaReal = null;
+let identificadorCarregamento = 0;
 let rafPreview = 0;
 let pointerAtivo = false;
 let ultimoPonto = null;
@@ -322,34 +327,35 @@ function atualizarEstimativa() {
     $('estimativa').textContent = 'Selecione um vídeo e pelo menos uma página para estimar o tamanho.';
     return;
   }
-  // Inclui áudio provável e uma margem pequena de contêiner. O valor final é medido após a gravação.
-  const estimativaPorPagina = ((m * 1000000 + AUDIO_BITRATE) * dur / 8) * 1.035;
+  let estimativaPorPagina;
+  let origem;
+  if (Number.isFinite(taxaReferenciaReal) && taxaReferenciaReal > 0) {
+    // Depois da primeira exportação, usa a taxa realmente observada no navegador
+    // para projetar o tamanho das páginas restantes.
+    estimativaPorPagina = (taxaReferenciaReal * 1000000 * dur / 8) * 1.04;
+    origem = `Referência baseada na taxa real da primeira página (${taxaReferenciaReal.toFixed(2)} Mbps)`;
+  } else {
+    // Antes da exportação, é apenas uma projeção a partir do bitrate solicitado.
+    estimativaPorPagina = ((m * 1000000 + AUDIO_BITRATE) * dur / 8) * 1.035;
+    origem = `Projeção teórica usando ${m.toFixed(1)} Mbps solicitados`;
+  }
   const total = estimativaPorPagina * qtd;
-  const avisoMemoria = total > 400 * 1024 * 1024 ? ' Atenção: o volume estimado é alto; em celulares, gere menos páginas por vez para reduzir o risco de falta de memória.' : '';
-  $('estimativa').textContent = `Estimativa aproximada: ${formatarMB(estimativaPorPagina)} por página; ${formatarMB(total)} no total. A taxa solicitada é ${m.toFixed(1)} Mbps.${avisoMemoria}`;
+  const avisoMemoria = total > 400 * 1024 * 1024
+    ? ' Atenção: o volume projetado é alto. Em celulares, gere menos páginas por vez para reduzir o risco de falta de memória.'
+    : '';
+  $('estimativa').textContent = `${origem}: aproximadamente ${formatarMB(estimativaPorPagina)} por página e ${formatarMB(total)} no total. O tamanho real depende do codec, do conteúdo e do navegador.${avisoMemoria}`;
 }
 $('qual').addEventListener('input', () => {
   if (bloqueioQual) return;
+  taxaReferenciaReal = null;
   const valor = Number($('qual').value);
   const mbps = barraParaMbps(valor);
   $('mbps').value = mbps.toFixed(1);
   $('qualNome').textContent = nomeQualidade(valor);
   atualizarEstimativa();
 });
-
-$('codec').addEventListener('change', () => {
-  atualizarSelecaoCodec();
-  try {
-    const mime = escolherFormato($('codec').value);
-    $('codecInfo').textContent = `Formato selecionado: ${$('codec').value === 'hevc' ? 'H.265 (HEVC)' : $('codec').value === 'avc' ? 'H.264 (AVC)' : 'Automático'}${mime ? ` · ${mime}` : ''}.`;
-    $('codecInfo').className = 'codec-info';
-  } catch (err) {
-    $('codecInfo').textContent = err.message;
-    $('codecInfo').className = 'codec-info erro';
-  }
-});
-atualizarSelecaoCodec();
 $('mbps').addEventListener('input', () => {
+  taxaReferenciaReal = null;
   const m = Number($('mbps').value);
   if (!Number.isFinite(m) || m <= 0) { atualizarEstimativa(); return; }
   const ajustado = limitarNumero(m, Q_MIN, Q_MAX);
@@ -360,9 +366,9 @@ $('mbps').addEventListener('input', () => {
   $('qualNome').textContent = nomeQualidade(v);
   atualizarEstimativa();
 });
-$('qual').value = '48';
-$('mbps').value = barraParaMbps(48).toFixed(1);
-$('qualNome').textContent = nomeQualidade(48);
+$('qual').value = '68';
+$('mbps').value = barraParaMbps(68).toFixed(1);
+$('qualNome').textContent = nomeQualidade(68);
 
 // Geometria do enquadramento.
 function cortador() {
@@ -415,16 +421,23 @@ function avisosEnquadramento() {
 function redesenhar() {
   if (!W) return;
   const c = cortador();
-  if (enq.width !== c.w) enq.width = c.w;
-  if (enq.height !== c.h) enq.height = c.h;
-  desenharRegiao(ectx, 0, 0, c.w, c.h, c.w, c.h);
+  const fator = Math.min(1, PREVIEW_MAX_LARGURA / c.w, PREVIEW_MAX_ALTURA / c.h);
+  const larguraPreview = Math.max(2, Math.round(c.w * fator));
+  const alturaPreview = Math.max(2, Math.round(c.h * fator));
+  // A prévia usa uma resolução limitada para não criar um canvas enorme no iPhone.
+  // A exportação continua sendo renderizada em 1080 px por página.
+  if (enq.width !== larguraPreview) enq.width = larguraPreview;
+  if (enq.height !== alturaPreview) enq.height = alturaPreview;
+  desenharRegiao(ectx, 0, 0, c.w, c.h, larguraPreview, alturaPreview);
   ectx.strokeStyle = '#f3c969';
-  ectx.lineWidth = Math.max(3, c.w / 400);
-  ectx.setLineDash([c.w / 120, c.w / 160]);
+  ectx.lineWidth = Math.max(1, Math.min(3, larguraPreview / 720));
+  ectx.setLineDash([Math.max(3, larguraPreview / 180), Math.max(2, larguraPreview / 240)]);
+  const escalaPreview = larguraPreview / c.w;
   for (let i = 0; i <= c.n; i++) {
+    const x = i * PAGINA * escalaPreview;
     ectx.beginPath();
-    ectx.moveTo(i * PAGINA, 0);
-    ectx.lineTo(i * PAGINA, c.h);
+    ectx.moveTo(x, 0);
+    ectx.lineTo(x, alturaPreview);
     ectx.stroke();
   }
   ectx.setLineDash([]);
@@ -472,7 +485,8 @@ function atualizarTudo(recentralizar) {
   redesenhar();
   montarPaginas();
   info.textContent = `Vídeo original: ${W} × ${H} px · ${formatarTempo(dur)}. Saída: ${c.n} página(s) de 1080 × ${c.h} px.`;
-  go.disabled = false;
+  const compatibilidade = verificarCompatibilidade();
+  go.disabled = !compatibilidade.ok || gravando;
   atualizarEstimativa();
 }
 
@@ -514,7 +528,7 @@ function atualizarAvisoAudio() {
     aviso.textContent = 'O navegador não confirmou se o vídeo possui áudio. A captura será testada durante a exportação; confira o primeiro arquivo antes de gerar todas as páginas.';
     aviso.hidden = false;
   } else {
-    aviso.textContent = 'Faixa de áudio identificada. A exportação tentará preservá-la.';
+    aviso.textContent = 'Faixa de áudio identificada. A exportação tentará preservá-la; confira a primeira página ao terminar.';
     aviso.hidden = false;
   }
 }
@@ -528,13 +542,21 @@ $('arquivo').addEventListener('change', e => {
     e.target.value = '';
     return;
   }
-  if (gravando) return;
+  if (gravando) { e.target.value = ''; return; }
+  const tokenCarregamento = ++identificadorCarregamento;
   revogarDownloads();
+  taxaReferenciaReal = null;
   nomeBase = (f.name || 'video').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '_') || 'video';
   if (urlOrigem) URL.revokeObjectURL(urlOrigem);
   urlOrigem = URL.createObjectURL(f);
   saida.replaceChildren();
   $('progBox').hidden = true;
+  enq.hidden = true;
+  $('dica').hidden = true;
+  $('play').hidden = true;
+  $('centro').hidden = true;
+  $('aviso').hidden = true;
+  $('avisoAudio').hidden = true;
   mostrarStatus('');
   $('avisoAudio').hidden = true;
   info.textContent = 'Carregando informações do vídeo…';
@@ -544,14 +566,17 @@ $('arquivo').addEventListener('change', e => {
   H = 0;
   dur = 0;
   prev.pause();
+  prev.muted = true;
   prev.src = urlOrigem;
   prev.load();
   prev.onloadedmetadata = () => {
+    if (tokenCarregamento !== identificadorCarregamento) return;
     W = prev.videoWidth;
     H = prev.videoHeight;
     dur = Number.isFinite(prev.duration) ? prev.duration : 0;
     if (!W || !H || !dur) {
       mostrarStatus('Não foi possível ler a duração ou a resolução deste vídeo. Tente outro arquivo.', 'erro');
+      go.disabled = true;
       return;
     }
     const c0 = cortador();
@@ -564,9 +589,11 @@ $('arquivo').addEventListener('change', e => {
     $('centro').hidden = false;
     try { prev.currentTime = Math.min(1, dur / 2); } catch (_) {}
     atualizarAvisoAudio();
+    verificarCompatibilidade();
     atualizarPreviaQuandoPronta();
   };
   prev.onerror = () => {
+    if (tokenCarregamento !== identificadorCarregamento) return;
     mostrarStatus('O navegador não conseguiu abrir este vídeo. Verifique o formato do arquivo.', 'erro');
   };
 });
@@ -627,7 +654,8 @@ $('play').addEventListener('click', async () => {
 // Arrastar o quadro altera a posição do vídeo sem distorcer sua proporção.
 function pontoCanvas(e) {
   const r = enq.getBoundingClientRect();
-  return { x:(e.clientX - r.left) * (enq.width / r.width), y:(e.clientY - r.top) * (enq.height / r.height) };
+  const c = cortador();
+  return { x:(e.clientX - r.left) * (c.w / r.width), y:(e.clientY - r.top) * (c.h / r.height) };
 }
 enq.addEventListener('pointerdown', e => {
   if (gravando || !W) return;
@@ -700,9 +728,36 @@ async function buscarTempo(tempo) {
 // usa Web Audio como alternativa, mantendo o áudio capturado separado do som local.
 async function prepararAudioPagina() {
   prev.muted = false;
-  prev.volume = 1; // volume quase zero era uma das causas do áudio inaudível na versão anterior.
+  prev.volume = 1;
+  const deteccao = detectarAudioFonte();
+  if (deteccao === false) return { tracks:[], estado:'sem-audio', cleanup:() => {} };
 
-  const metodoCaptura = audioSourceNode ? null : (prev.captureStream || prev.mozCaptureStream || prev.webkitCaptureStream);
+  // O AudioContext é preferido quando já foi liberado pelo clique de exportação.
+  if (audioSourceNode && audioContexto) {
+    try {
+      if (audioContexto.state === 'suspended') {
+        if (audioResumePromise) await audioResumePromise;
+        if (audioContexto.state === 'suspended') await audioContexto.resume();
+      }
+      const destino = audioContexto.createMediaStreamDestination();
+      audioSourceNode.connect(destino);
+      const tracks = destino.stream.getAudioTracks();
+      if (tracks.length) {
+        return {
+          tracks,
+          estado:deteccao === true ? 'capturado' : 'nao-confirmado',
+          cleanup:() => {
+            try { audioSourceNode.disconnect(destino); } catch (_) {}
+            tracks.forEach(t => { try { t.stop(); } catch (_) {} });
+          }
+        };
+      }
+      try { audioSourceNode.disconnect(destino); } catch (_) {}
+    } catch (_) {}
+  }
+
+  // Alternativa nativa para navegadores que expõem captureStream no elemento de vídeo.
+  const metodoCaptura = prev.captureStream || prev.mozCaptureStream || prev.webkitCaptureStream;
   if (typeof metodoCaptura === 'function') {
     try {
       const captura = metodoCaptura.call(prev);
@@ -711,7 +766,7 @@ async function prepararAudioPagina() {
         captura.getVideoTracks().forEach(t => { try { t.stop(); } catch (_) {} });
         return {
           tracks:faixasAudio,
-          estado:'capturado',
+          estado:deteccao === true ? 'capturado' : 'nao-confirmado',
           cleanup:() => { faixasAudio.forEach(t => { try { t.stop(); } catch (_) {} }); }
         };
       }
@@ -719,13 +774,100 @@ async function prepararAudioPagina() {
     } catch (_) {}
   }
 
-  const deteccao = detectarAudioFonte();
-  if (deteccao === false) return { tracks:[], estado:'sem-audio', cleanup:() => {} };
-
+  // Última tentativa: criar o AudioContext nesta etapa, caso a API tenha sido liberada.
   const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextCtor) return { tracks:[], estado:'indisponivel', cleanup:() => {} };
+  if (AudioContextCtor) {
+    try {
+      if (!audioContexto || audioContexto.state === 'closed') {
+        audioContexto = new AudioContextCtor();
+        audioSourceNode = audioContexto.createMediaElementSource(prev);
+        audioMonitor = audioContexto.createGain();
+        audioMonitor.gain.value = 0;
+        audioSourceNode.connect(audioMonitor);
+        audioMonitor.connect(audioContexto.destination);
+      }
+      if (audioContexto.state === 'suspended') await audioContexto.resume();
+      const destino = audioContexto.createMediaStreamDestination();
+      audioSourceNode.connect(destino);
+      const tracks = destino.stream.getAudioTracks();
+      if (tracks.length) {
+        return {
+          tracks,
+          estado:deteccao === true ? 'capturado' : 'nao-confirmado',
+          cleanup:() => {
+            try { audioSourceNode.disconnect(destino); } catch (_) {}
+            tracks.forEach(t => { try { t.stop(); } catch (_) {} });
+          }
+        };
+      }
+      try { audioSourceNode.disconnect(destino); } catch (_) {}
+    } catch (_) {}
+  }
+  return { tracks:[], estado:'indisponivel', cleanup:() => {} };
+}
+
+function formatosCandidatos() {
+  // Preferir MIME types que declaram codecs de áudio e vídeo explicitamente.
+  return [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm'
+  ];
+}
+function escolherFormato() {
+  if (!window.MediaRecorder) throw new Error('Este navegador não oferece suporte à gravação de vídeo (MediaRecorder).');
+  if (typeof MediaRecorder.isTypeSupported === 'function') {
+    for (const tipo of formatosCandidatos()) {
+      try { if (MediaRecorder.isTypeSupported(tipo)) return tipo; } catch (_) {}
+    }
+    return '';
+  }
+  return '';
+}
+function nomeFormato(mime) {
+  if (!mime) return 'formato automático do navegador';
+  return mime.includes('mp4') ? 'MP4' : mime.includes('webm') ? 'WebM' : mime;
+}
+function verificarCompatibilidade() {
+  const avisos = [];
+  if (!window.MediaRecorder) avisos.push('Este navegador não oferece MediaRecorder.');
+  if (typeof HTMLCanvasElement.prototype.captureStream !== 'function') avisos.push('Este navegador não consegue capturar o canvas para exportação.');
+  let mime = '';
+  try { mime = escolherFormato(); } catch (_) {}
+  const el = $('compatibilidade');
+  if (avisos.length) {
+    el.textContent = avisos.join(' ') + ' Tente uma versão atualizada do Safari ou Chrome em outro dispositivo.';
+    el.className = 'nota erro';
+    return { ok:false, mime };
+  }
+  el.textContent = `Exportação disponível. Formato preferido: ${nomeFormato(mime)}. O navegador pode escolher outro formato compatível.`;
+  el.className = 'nota ok';
+  return { ok:true, mime };
+}
+function criarRecorder(stream, bitrate) {
+  const mime = escolherFormato();
+  const base = { videoBitsPerSecond:bitrate, audioBitsPerSecond:AUDIO_BITRATE };
+  if (mime) {
+    try { return new MediaRecorder(stream, { ...base, mimeType:mime }); }
+    catch (_) { /* tenta o formato automático abaixo */ }
+  }
+  try { return new MediaRecorder(stream, base); }
+  catch (primeiroErro) {
+    try { return new MediaRecorder(stream, { videoBitsPerSecond:bitrate }); }
+    catch (_) { throw new Error(`Não foi possível iniciar a gravação neste navegador. ${primeiroErro.message || ''}`); }
+  }
+}
+
+// Preparar o AudioContext diretamente no clique do usuário aumenta a compatibilidade
+// com navegadores móveis que suspendem o áudio fora de uma interação explícita.
+function iniciarAudioNoClique() {
+  const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextCtor) return Promise.resolve(false);
   try {
-    if (!audioContexto) {
+    if (!audioContexto || audioContexto.state === 'closed') {
       audioContexto = new AudioContextCtor();
       audioSourceNode = audioContexto.createMediaElementSource(prev);
       audioMonitor = audioContexto.createGain();
@@ -733,114 +875,17 @@ async function prepararAudioPagina() {
       audioSourceNode.connect(audioMonitor);
       audioMonitor.connect(audioContexto.destination);
     }
-    if (audioContexto.state === 'suspended') await audioContexto.resume();
-    const destino = audioContexto.createMediaStreamDestination();
-    audioSourceNode.connect(destino);
-    const tracks = destino.stream.getAudioTracks();
-    if (!tracks.length) {
-      try { audioSourceNode.disconnect(destino); } catch (_) {}
-      return { tracks:[], estado:'indisponivel', cleanup:() => {} };
+    if (audioContexto.state === 'suspended') {
+      audioResumePromise = audioContexto.resume().then(() => true).catch(() => false);
+      return audioResumePromise;
     }
-    return {
-      tracks,
-      estado:deteccao === true ? 'capturado' : 'nao-confirmado',
-      cleanup:() => {
-        try { audioSourceNode.disconnect(destino); } catch (_) {}
-        tracks.forEach(t => { try { t.stop(); } catch (_) {} });
-      }
-    };
-  } catch (err) {
-    return { tracks:[], estado:'indisponivel', cleanup:() => {} };
+    audioResumePromise = Promise.resolve(true);
+    return audioResumePromise;
+  } catch (_) {
+    audioResumePromise = Promise.resolve(false);
+    return audioResumePromise;
   }
 }
-
-const FORMATOS_CODEC = {
-  avc: [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-    'video/mp4;codecs=avc1,mp4a.40.2',
-    'video/mp4;codecs=avc1'
-  ],
-  hevc: [
-    'video/mp4;codecs=hvc1.1.6.L93.B0,mp4a.40.2',
-    'video/mp4;codecs=hvc1,mp4a.40.2',
-    'video/mp4;codecs=hev1,mp4a.40.2'
-  ],
-  auto: [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-    'video/mp4;codecs=avc1',
-    'video/mp4',
-    'video/webm;codecs=vp9,opus',
-    'video/webm;codecs=vp8,opus',
-    'video/webm'
-  ]
-};
-
-function testarCodec(codec) {
-  if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') return '';
-  for (const tipo of FORMATOS_CODEC[codec] || []) {
-    try { if (MediaRecorder.isTypeSupported(tipo)) return tipo; } catch (_) {}
-  }
-  return '';
-}
-function atualizarSelecaoCodec() {
-  const seletor = $('codec');
-  if (!seletor) return;
-  const avc = testarCodec('avc');
-  const hevc = testarCodec('hevc');
-  const opAvc = seletor.querySelector('option[value="avc"]');
-  const opHevc = seletor.querySelector('option[value="hevc"]');
-  opAvc.disabled = !avc;
-  opHevc.disabled = !hevc;
-  if (seletor.value === 'hevc' && !hevc) seletor.value = avc ? 'avc' : 'auto';
-  if (seletor.value === 'avc' && !avc) seletor.value = hevc ? 'hevc' : 'auto';
-  const infoCodec = $('codecInfo');
-  if (hevc) {
-    infoCodec.textContent = 'H.265 disponível neste navegador. A compatibilidade também depende do aparelho e do aplicativo usado para reproduzir.';
-    infoCodec.className = 'codec-info';
-  } else {
-    infoCodec.textContent = 'H.265 não foi detectado neste navegador; a opção fica indisponível. Use H.264 ou Automático.';
-    infoCodec.className = 'codec-info aviso';
-  }
-  return { avc, hevc };
-}
-function escolherFormato(codec = $('codec')?.value || 'auto') {
-  if (!window.MediaRecorder) throw new Error('Este navegador não oferece suporte à gravação de vídeo (MediaRecorder).');
-  if (codec !== 'auto') {
-    const tipo = testarCodec(codec);
-    if (!tipo) {
-      const nome = codec === 'hevc' ? 'H.265 (HEVC)' : 'H.264 (AVC)';
-      throw new Error(`${nome} não é compatível com este navegador ou aparelho. Selecione outro codec.`);
-    }
-    return tipo;
-  }
-  if (typeof MediaRecorder.isTypeSupported === 'function') {
-    for (const tipo of FORMATOS_CODEC.auto) {
-      try { if (MediaRecorder.isTypeSupported(tipo)) return tipo; } catch (_) {}
-    }
-  }
-  return '';
-}
-function criarRecorder(stream, bitrate, codec = 'auto') {
-  const mime = escolherFormato(codec);
-  const base = { videoBitsPerSecond:bitrate, audioBitsPerSecond:AUDIO_BITRATE };
-  if (codec !== 'auto') {
-    // Não fazer fallback silencioso para outro codec: isso poderia entregar AVC
-    // quando o usuário pediu HEVC, ou vice-versa.
-    try { return new MediaRecorder(stream, { ...base, mimeType:mime }); }
-    catch (err) {
-      const nome = codec === 'hevc' ? 'H.265 (HEVC)' : 'H.264 (AVC)';
-      throw new Error(`O navegador informou suporte a ${nome}, mas não conseguiu iniciar a gravação nesse formato. Tente Automático ou outro navegador. ${err.message || ''}`);
-    }
-  }
-  try {
-    return mime ? new MediaRecorder(stream, { ...base, mimeType:mime }) : new MediaRecorder(stream, base);
-  } catch (primeiroErro) {
-    try { return new MediaRecorder(stream, { videoBitsPerSecond:bitrate }); }
-    catch (_) { throw new Error(`Não foi possível iniciar a gravação neste navegador. ${primeiroErro.message || ''}`); }
-  }
-}
-
-atualizarSelecaoCodec();
 
 async function travarTela() {
   try {
@@ -906,23 +951,26 @@ function aguardarFimDoVideo() {
 
 function criarLinkDownload(blob, indice, altura, bitrateSolicitado, audioEstado) {
   const tipo = blob.type || 'video/webm';
-  const extensao = tipo.includes('mp4') ? 'mp4' : 'webm';
+  const extensao = tipo.includes('mp4') ? 'mp4' : tipo.includes('webm') ? 'webm' : 'video';
   const nomeArquivo = `${nomeBase}_pagina${indice}.${extensao}`;
   const url = URL.createObjectURL(blob);
   urlsDownloads.push(url);
+  const taxaEfetiva = dur > 0 ? (blob.size * 8 / dur / 1000000) : 0;
   const a = document.createElement('a');
   a.className = 'dl';
   a.href = url;
   a.download = nomeArquivo;
-  const taxaEfetiva = dur > 0 ? (blob.size * 8 / dur / 1000000) : 0;
-  const avisoAudio = audioEstado === 'sem-audio' || audioEstado === 'indisponivel'
+  const titulo = document.createElement('span');
+  titulo.textContent = `Baixar página ${indice}`;
+  const detalhe = document.createElement('span');
+  detalhe.className = 'dl-sub';
+  const textoAudio = audioEstado === 'sem-audio' || audioEstado === 'indisponivel'
     ? ' · sem áudio'
-    : audioEstado === 'nao-confirmado' ? ' · áudio não confirmado' : ' · áudio capturado';
-  const codecReal = /hvc1|hev1/i.test(tipo) ? 'H.265 (HEVC)' : /avc1/i.test(tipo) ? 'H.264 (AVC)' : nomeFormato(tipo);
-  a.innerHTML = `Baixar página ${indice}<span class="dl-sub">${PAGINA} × ${altura} px · ${formatarMB(blob.size)} · ${codecReal} · alvo ${(bitrateSolicitado / 1000000).toFixed(1)} Mbps · ${taxaEfetiva.toFixed(2)} Mbps efetivos${avisoAudio}</span>`;
+    : audioEstado === 'nao-confirmado' ? ' · áudio não confirmado' : ' · faixa de áudio conectada';
+  detalhe.textContent = `${PAGINA} × ${altura} px · ${formatarMB(blob.size)} · alvo ${ (bitrateSolicitado / 1000000).toFixed(1) } Mbps · ${taxaEfetiva.toFixed(2)} Mbps efetivos${textoAudio} · ${nomeFormato(tipo)}`;
+  a.append(titulo, detalhe);
   a.addEventListener('click', async ev => {
-    // No iPhone/iPad, a folha de compartilhamento costuma ser mais confiável que o atributo download.
-    // O usuário pode escolher "Salvar em Arquivos". Em outros navegadores, o download nativo permanece.
+    // Em iPhone/iPad, oferecer a folha nativa para salvar em Arquivos.
     try {
       if (navigator.share && navigator.canShare && typeof File !== 'undefined') {
         const arquivo = new File([blob], nomeArquivo, { type:tipo });
@@ -930,19 +978,19 @@ function criarLinkDownload(blob, indice, altura, bitrateSolicitado, audioEstado)
           ev.preventDefault();
           try { await navigator.share({ files:[arquivo], title:nomeArquivo }); }
           catch (err) {
-            if (err && err.name !== 'AbortError') mostrarStatus('Não foi possível abrir o compartilhamento. Tente novamente ou use o link de download.', 'erro');
+            if (err && err.name !== 'AbortError') mostrarStatus('Não foi possível abrir o compartilhamento. Toque novamente ou tente o link de download.', 'erro');
           }
         }
       }
     } catch (_) {
-      // Mantém o comportamento padrão do link se o compartilhamento não estiver disponível.
+      // Se compartilhar não estiver disponível, o link download continua funcionando.
     }
   });
   saida.append(a);
-  return { nomeArquivo, taxaEfetiva };
+  return { nomeArquivo, taxaEfetiva, tipo };
 }
 
-async function gravarPagina(indicePagina, bitrate, indiceFila, total, codec) {
+async function gravarPagina(indicePagina, bitrate, indiceFila, total) {
   const c = cortador();
   const canvas = document.createElement('canvas');
   canvas.width = PAGINA;
@@ -952,6 +1000,7 @@ async function gravarPagina(indicePagina, bitrate, indiceFila, total, codec) {
   if (typeof canvas.captureStream !== 'function') throw new Error('Este navegador não permite capturar o vídeo do canvas.');
 
   const videoStream = canvas.captureStream(FPS_EXPORTACAO);
+  if (!videoStream.getVideoTracks().length) throw new Error('O navegador não disponibilizou uma faixa de vídeo para exportação.');
   let audioInfo = { tracks:[], estado:'indisponivel', cleanup:() => {} };
   let recorder = null;
   let chunks = [];
@@ -988,9 +1037,15 @@ async function gravarPagina(indicePagina, bitrate, indiceFila, total, codec) {
     await buscarTempo(0);
     audioInfo = await prepararAudioPagina();
     if (cancelarSolicitado) throw new Error('Processamento cancelado.');
-    audioInfo.tracks.forEach(track => videoStream.addTrack(track));
+    audioInfo.tracks.forEach(track => {
+      if (track && track.readyState === 'live') videoStream.addTrack(track);
+    });
 
     if (indiceFila === 0) {
+      if (audioInfo.estado === 'indisponivel' && detectarAudioFonte() !== false) {
+        const seguirSemAudio = window.confirm('Não foi possível capturar o áudio deste vídeo neste navegador. Deseja continuar e gerar os arquivos sem áudio?');
+        if (!seguirSemAudio) throw new Error('Exportação cancelada: captura de áudio indisponível.');
+      }
       if (audioInfo.estado === 'sem-audio') {
         $('avisoAudio').textContent = 'Este vídeo não possui uma faixa de áudio detectável. Os arquivos serão gerados sem som.';
         $('avisoAudio').hidden = false;
@@ -1006,13 +1061,18 @@ async function gravarPagina(indicePagina, bitrate, indiceFila, total, codec) {
       }
     }
 
-    recorder = criarRecorder(videoStream, bitrate, codec);
+    recorder = criarRecorder(videoStream, bitrate);
     recorderAtual = recorder;
     recorder.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
     let erroRecorder = null;
     const parada = new Promise(resolve => {
-      recorder.onstop = () => resolve();
+      const limite = setTimeout(() => {
+        erroRecorder = new Error('O navegador não finalizou o arquivo de vídeo no tempo esperado.');
+        resolve();
+      }, 20000);
+      recorder.onstop = () => { clearTimeout(limite); resolve(); };
       recorder.onerror = ev => {
+        clearTimeout(limite);
         erroRecorder = new Error(ev.error && ev.error.message ? ev.error.message : 'O gravador apresentou um erro.');
         if (resolverGravacaoAtual) resolverGravacaoAtual(erroRecorder);
         resolve();
@@ -1052,6 +1112,15 @@ async function gravarPagina(indicePagina, bitrate, indiceFila, total, codec) {
     const blob = new Blob(chunks, { type:mime });
     if (!blob.size) throw new Error(`A página ${indicePagina} foi gravada, mas o arquivo ficou vazio.`);
     const resultado = criarLinkDownload(blob, indicePagina, c.h, bitrate, audioInfo.estado);
+    if (indiceFila === 0 && resultado.taxaEfetiva > 0) {
+      taxaReferenciaReal = resultado.taxaEfetiva;
+      atualizarEstimativa();
+    }
+    if (audioInfo.estado === 'nao-confirmado') {
+      $('avisoAudio').textContent = 'A faixa de áudio foi conectada, mas o navegador não permite confirmar o conteúdo sonoro do arquivo. Reproduza a primeira página para verificar.';
+    } else if (audioInfo.estado === 'indisponivel') {
+      $('avisoAudio').textContent = 'O vídeo foi exportado sem áudio porque o navegador não permitiu capturá-lo.';
+    }
     atualizarProgresso(indiceFila, 1, total);
     mostrarStatus(`Página ${indicePagina} pronta: ${formatarMB(blob.size)} · taxa efetiva ${resultado.taxaEfetiva.toFixed(2)} Mbps.`, 'ok');
     return { blob, audioEstado:audioInfo.estado, taxaEfetiva:resultado.taxaEfetiva };
@@ -1071,6 +1140,15 @@ async function gravarPagina(indicePagina, bitrate, indiceFila, total, codec) {
     chunks = [];
     if (!finalizou && prev.paused === false) prev.pause();
   }
+}
+
+function bloquearControles(bloquear) {
+  ['arquivo','n','modo','zoom','qual','mbps','todas','nenhuma','centro','play','tema'].forEach(id => {
+    const el = $(id);
+    if (el) el.disabled = bloquear;
+  });
+  document.querySelectorAll('#paginas input[type="checkbox"]').forEach(el => { el.disabled = bloquear; });
+  $('cancelar').disabled = !bloquear;
 }
 
 async function cancelarProcessamento() {
@@ -1097,15 +1175,12 @@ go.addEventListener('click', async () => {
     mostrarStatus(`Informe uma taxa entre ${Q_MIN} e ${Q_MAX} Mbps.`, 'erro');
     return;
   }
-  if (!window.MediaRecorder) {
-    mostrarStatus('Este navegador não oferece suporte à exportação de vídeos. Tente uma versão recente do Safari ou Chrome.', 'erro');
+  const compatibilidade = verificarCompatibilidade();
+  if (!compatibilidade.ok) {
+    mostrarStatus('Este navegador não oferece os recursos necessários para exportar. Atualize o navegador ou tente outro dispositivo.', 'erro');
     return;
   }
-  atualizarSelecaoCodec();
-  const codecSelecionado = $('codec').value;
-  let formatoSolicitado = '';
-  try { formatoSolicitado = escolherFormato(codecSelecionado); }
-  catch (err) { mostrarStatus(err.message, 'erro'); return; }
+  const tipoEscolhido = compatibilidade.mime;
 
   revogarDownloads();
   saida.replaceChildren();
@@ -1113,10 +1188,11 @@ go.addEventListener('click', async () => {
   pararLoopPrevia();
   $('play').textContent = 'Tocar prévia';
   cancelarSolicitado = false;
+  taxaReferenciaReal = null;
   gravando = true;
   document.body.classList.add('gravando');
+  bloquearControles(true);
   go.disabled = true;
-  $('codec').disabled = true;
   go.classList.add('ocupado');
   $('spin').hidden = false;
   $('btnTxt').textContent = 'Preparando…';
@@ -1129,7 +1205,14 @@ go.addEventListener('click', async () => {
   $('progTxt').textContent = 'Preparando a primeira página…';
   $('progBox').scrollIntoView({ behavior:'smooth', block:'center' });
   inicioGeral = performance.now();
+  // Estas chamadas são iniciadas ainda dentro do clique para atender às regras
+  // de ativação do usuário em Safari/iOS e outros navegadores móveis.
+  prev.muted = false;
+  prev.volume = 1;
+  const audioPronto = iniciarAudioNoClique();
+  await audioPronto;
   await travarTela();
+  $('compatibilidade').textContent = `Formato solicitado: ${nomeFormato(tipoEscolhido)}. O tipo final será confirmado pelo gravador.`;
 
   let concluidas = 0;
   let erroFinal = null;
@@ -1139,7 +1222,7 @@ go.addEventListener('click', async () => {
     for (let k = 0; k < total; k++) {
       if (cancelarSolicitado) break;
       atualizarProgresso(k, 0, total);
-      await gravarPagina(fila[k], bitrate, k, total, codecSelecionado);
+      await gravarPagina(fila[k], bitrate, k, total);
       concluidas++;
     }
     if (cancelarSolicitado) {
@@ -1166,13 +1249,13 @@ go.addEventListener('click', async () => {
     prev.muted = true;
     gravando = false;
     document.body.classList.remove('gravando');
+    bloquearControles(false);
     go.classList.remove('ocupado');
     $('spin').hidden = true;
     $('btnTxt').textContent = 'Gerar vídeos';
     $('cancelar').hidden = true;
     $('cancelar').disabled = true;
-    $('codec').disabled = false;
-    go.disabled = !W;
+    go.disabled = !W || !verificarCompatibilidade().ok;
     try { await buscarTempo(Math.min(1, dur / 2)); } catch (_) {}
     if (W) { redesenhar(); montarPaginas(); }
     if (erroFinal && !cancelarSolicitado) console.error('Falha na exportação:', erroFinal);
@@ -1182,6 +1265,8 @@ go.addEventListener('click', async () => {
 // Limpeza de recursos temporários ao sair da página.
 window.addEventListener('pagehide', () => {
   pararLoopPrevia();
+  if (recorderAtual && recorderAtual.state !== 'inactive') { try { recorderAtual.stop(); } catch (_) {} }
+  try { prev.pause(); } catch (_) {}
   revogarDownloads();
   if (urlOrigem) { try { URL.revokeObjectURL(urlOrigem); } catch (_) {} }
   soltarTela();
