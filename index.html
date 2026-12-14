@@ -565,4 +565,3913 @@
     margin-top: 15px;
   }
 
-  .grade
+  .grade-quadros-gif {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    align-items: start;
+    gap: 9px;
+    max-height: 440px;
+    overflow-y: auto;
+    margin-top: 14px;
+    padding: 4px;
+  }
+
+  .pag {
+    min-width: 0;
+    padding: 9px;
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+    background: var(--superficie2);
+    text-align: center;
+    transition: border-color .18s, background .18s, transform .18s, opacity .18s;
+  }
+
+  .pag.sel {
+    border-color: var(--verde);
+    background: rgba(48,209,88,.055);
+  }
+
+  .pag.descartado {
+    opacity: .48;
+  }
+
+  .pag canvas,
+  .pag img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 9px;
+    border-radius: 7px;
+    background: #000;
+  }
+
+  .pag label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--texto);
+    font-size: .79rem;
+    font-weight: 620;
+    cursor: pointer;
+  }
+
+  .pag input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--verde);
+    cursor: pointer;
+  }
+
+  /* SEGMENTED CONTROL MODO GIF */
+
+  .modo-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-menor);
+    background: var(--campo);
+  }
+
+  .modo-opcao {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--texto2);
+    font-size: .86rem;
+    font-weight: 660;
+    cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+
+  .modo-opcao.ativo {
+    background: var(--superficie3);
+    color: var(--texto);
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+
+  /* EXPORTAÇÃO */
+
+  .rotulos {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 2px;
+    color: var(--texto2);
+    font-size: .77rem;
+  }
+
+  .progresso {
+    margin-top: 17px;
+    padding: 17px;
+    border: 1px solid var(--borda);
+    border-radius: 15px;
+    background: var(--superficie2);
+  }
+
+  #progPct,
+  #gifProgPct {
+    margin: 0 0 12px;
+    color: var(--azul);
+    font-size: 2.35rem;
+    line-height: 1;
+    font-weight: 790;
+    letter-spacing: -.055em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progresso progress {
+    display: block;
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 20px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--borda);
+  }
+
+  .progresso progress::-webkit-progress-bar {
+    border-radius: 20px;
+    background: var(--borda);
+  }
+
+  .progresso progress::-webkit-progress-value {
+    border-radius: 20px;
+    background: var(--azul);
+    transition: width .2s ease;
+  }
+
+  .progresso progress::-moz-progress-bar {
+    border-radius: 20px;
+    background: var(--azul);
+  }
+
+  #progTxt,
+  #gifProgTxt {
+    margin: 11px 0 0;
+    color: var(--texto2);
+    font-size: .85rem;
+    line-height: 1.5;
+  }
+
+  #status,
+  #gifStatus {
+    margin: 12px 0 0;
+    font-size: .86rem;
+    line-height: 1.55;
+  }
+
+  .status-erro {
+    color: var(--perigo) !important;
+  }
+
+  .status-ok {
+    color: var(--verde) !important;
+  }
+
+  .saida {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  a.dl {
+    display: block;
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid rgba(48,209,88,.34);
+    border-radius: 12px;
+    background: var(--superficie2);
+    color: var(--texto);
+    text-align: left;
+    text-decoration: none;
+    font-size: .91rem;
+    font-weight: 680;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    transition: border-color .18s, background .18s, transform .15s;
+  }
+
+  a.dl:hover {
+    border-color: var(--verde);
+    background: rgba(48,209,88,.07);
+  }
+
+  a.dl:active {
+    transform: scale(.99);
+  }
+
+  .dl-sub {
+    display: block;
+    margin-top: 5px;
+    color: var(--texto2);
+    font-size: .77rem;
+    font-weight: 450;
+    line-height: 1.5;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border: 2px solid rgba(255,255,255,.85);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: gira .8s linear infinite;
+    vertical-align: -3px;
+  }
+
+  @keyframes gira {
+    to { transform: rotate(360deg); }
+  }
+
+  /* RESPONSIVIDADE */
+
+  @media (max-width: 1020px) {
+    body {
+      padding-right: max(20px, env(safe-area-inset-right));
+      padding-left: max(20px, env(safe-area-inset-left));
+    }
+
+    .layout-principal {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 15px;
+    }
+
+    .layout-principal > .card:nth-of-type(1),
+    .layout-principal > .card:nth-of-type(2),
+    .layout-principal > .card:nth-of-type(3) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .grade-paginas {
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-right: max(13px, env(safe-area-inset-right));
+      padding-bottom: max(35px, env(safe-area-inset-bottom));
+      padding-left: max(13px, env(safe-area-inset-left));
+      font-size: 14px;
+    }
+
+    .topo {
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 16px;
+    }
+
+    .sobretitulo {
+      font-size: .67rem;
+    }
+
+    h1 {
+      font-size: 2.05rem;
+    }
+
+    .sub {
+      max-width: 280px;
+      font-size: .88rem;
+    }
+
+    #tema {
+      width: 42px;
+      height: 42px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: .88rem;
+    }
+
+    .layout-principal {
+      gap: 12px;
+    }
+
+    .card {
+      padding: 17px 15px;
+      border-radius: 17px;
+    }
+
+    .secao-titulo {
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 1rem;
+    }
+
+    .numero {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+    }
+
+    #enquadro,
+    #gifPreviewCanvas {
+      max-height: 55vh;
+      margin-top: 12px;
+      border-radius: 11px;
+    }
+
+    .grade-paginas,
+    .grade-quadros-gif {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pag {
+      padding: 7px;
+      border-radius: 10px;
+    }
+
+    .pag label {
+      gap: 5px;
+      font-size: .73rem;
+    }
+
+    .acoes {
+      gap: 7px;
+    }
+
+    .secundario {
+      min-height: 38px;
+      padding: 8px 11px;
+      font-size: .81rem;
+    }
+
+    .primario {
+      min-height: 50px;
+    }
+
+    .progresso {
+      padding: 14px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .grade-paginas,
+    .grade-quadros-gif {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rotulos {
+      font-size: .7rem;
+    }
+  }
+
+  @media (min-width: 1021px) and (max-height: 850px) {
+    #enquadro,
+    #gifPreviewCanvas {
+      max-height: 52vh;
+    }
+  }
+
+  @media (hover: hover) {
+    .pag:hover {
+      border-color: var(--azul);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="app-shell">
+
+<header class="topo">
+  <div class="marca">
+    <p class="sobretitulo" id="cabecalhoSobretitulo">Editor de carrossel</p>
+    <h1 id="cabecalhoTitulo">Split Video</h1>
+    <p class="sub" id="cabecalhoSub">Divida um vídeo em páginas prontas para publicar.</p>
+  </div>
+
+  <button
+    id="tema"
+    type="button"
+    aria-label="Alternar tema claro ou escuro"
+    title="Alternar tema"
+  >☀️</button>
+</header>
+
+<nav class="tabs-nav" role="tablist" aria-label="Ferramentas disponíveis">
+  <button
+    type="button"
+    class="tab-btn ativa"
+    id="tabSplit"
+    role="tab"
+    aria-selected="true"
+    aria-controls="painel-split"
+  >Split Video</button>
+
+  <button
+    type="button"
+    class="tab-btn"
+    id="tabGif"
+    role="tab"
+    aria-selected="false"
+    aria-controls="painel-gif"
+  >Gif Video</button>
+</nav>
+
+<div id="painel-split" role="tabpanel" aria-labelledby="tabSplit">
+<main class="layout-principal">
+
+  <section class="card" aria-labelledby="titulo-arquivo">
+    <h2 class="secao-titulo" id="titulo-arquivo">
+      <span class="numero">1</span>
+      Escolha o vídeo
+    </h2>
+
+    <input
+      type="file"
+      id="arquivo"
+      accept="video/*"
+      aria-describedby="info"
+    >
+
+    <p id="info" aria-live="polite"></p>
+
+    <p id="avisoAudio" class="aviso" hidden aria-live="polite"></p>
+
+    <video
+      id="prev"
+      muted
+      playsinline
+      webkit-playsinline
+      preload="metadata"
+      style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10000px;top:0"
+    ></video>
+
+    <canvas
+      id="enquadro"
+      hidden
+      aria-label="Prévia do enquadramento. Arraste o vídeo para ajustar a posição."
+    ></canvas>
+
+    <p id="dica" hidden>
+      Arraste a imagem para ajustar o enquadramento. As linhas amarelas mostram
+      onde cada página será dividida; as áreas sem vídeo ficam pretas.
+    </p>
+
+    <div class="acoes">
+      <button class="secundario" id="play" type="button" hidden>
+        Tocar prévia
+      </button>
+
+      <button class="secundario" id="centro" type="button" hidden>
+        Centralizar
+      </button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="titulo-config">
+    <h2 class="secao-titulo" id="titulo-config">
+      <span class="numero">2</span>
+      Enquadramento e páginas
+    </h2>
+
+    <div class="linha-label">
+      <label for="n">Quantidade de páginas</label>
+      <span class="valor" id="nTxt">3</span>
+    </div>
+
+    <input
+      type="range"
+      id="n"
+      min="1"
+      max="10"
+      value="3"
+      step="1"
+    >
+
+    <label for="modo">Formato de cada página (largura de 1080 px)</label>
+
+    <select id="modo">
+      <option value="3:4">3:4 — 1080 × 1440</option>
+      <option value="1:1">1:1 — 1080 × 1080</option>
+      <option value="4:5">4:5 — 1080 × 1350</option>
+      <option value="9:16">9:16 — 1080 × 1920</option>
+      <option value="16:9">16:9 — 1080 × 608</option>
+    </select>
+
+    <p id="aviso" class="aviso" hidden></p>
+
+    <div class="linha-label">
+      <label for="zoom">Zoom do vídeo</label>
+      <span class="valor" id="zoomTxt">Ajustado</span>
+    </div>
+
+    <input
+      type="range"
+      id="zoom"
+      min="100"
+      max="300"
+      value="100"
+      step="1"
+    >
+
+    <label>Selecione as páginas que deseja gerar</label>
+
+    <div class="acoes">
+      <button class="secundario" id="todas" type="button">
+        Selecionar todas
+      </button>
+
+      <button class="secundario" id="nenhuma" type="button">
+        Limpar seleção
+      </button>
+    </div>
+
+    <div class="grade-paginas" id="paginas"></div>
+  </section>
+
+  <section class="card" aria-labelledby="titulo-export">
+    <h2 class="secao-titulo" id="titulo-export">
+      <span class="numero">3</span>
+      Qualidade e exportação
+    </h2>
+
+    <div class="linha-label">
+      <label for="qual">Qualidade do vídeo</label>
+      <span class="valor" id="qualNome">Recomendada</span>
+    </div>
+
+    <input
+      type="range"
+      id="qual"
+      min="0"
+      max="100"
+      value="48"
+      step="1"
+    >
+
+    <div class="rotulos">
+      <span>Arquivo menor</span>
+      <span>Mais qualidade</span>
+    </div>
+
+    <label for="mbps">Ou informe a taxa de bits (Mbps)</label>
+
+    <input
+      type="number"
+      id="mbps"
+      min="8"
+      max="35"
+      step="0.5"
+      inputmode="decimal"
+    >
+
+    <p
+      id="compatibilidade"
+      class="nota"
+      aria-live="polite"
+    >
+      A compatibilidade de exportação será verificada ao carregar um vídeo.
+    </p>
+
+    <p id="estimativa" aria-live="polite"></p>
+
+    <button id="go" class="primario" type="button" disabled>
+      <span class="spinner" id="spin" hidden></span>
+      <span id="btnTxt">Gerar vídeos</span>
+    </button>
+
+    <button
+      id="cancelar"
+      class="secundario"
+      type="button"
+      hidden
+      disabled
+    >
+      Cancelar processamento
+    </button>
+
+    <p class="nota">
+      O processamento acontece no seu aparelho, sem enviar o vídeo para um servidor.
+      Mantenha esta página aberta e, de preferência, em primeiro plano.
+      O navegador pode limitar tarefas em segundo plano.
+    </p>
+
+    <p class="nota">
+      A estimativa é aproximada. O tamanho final depende do conteúdo do vídeo,
+      do codec e do navegador; ao terminar, mostramos o tamanho e a taxa efetivos
+      de cada arquivo.
+    </p>
+
+    <div id="progBox" class="progresso" hidden aria-live="polite">
+      <p id="progPct">0%</p>
+
+      <progress
+        id="prog"
+        value="0"
+        max="1"
+        aria-label="Progresso da exportação"
+      ></progress>
+
+      <p id="progTxt"></p>
+    </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div id="saida" class="saida"></div>
+  </section>
+
+</main>
+</div>
+
+<div id="painel-gif" role="tabpanel" aria-labelledby="tabGif" hidden>
+<main class="layout-principal">
+
+  <section class="card" aria-labelledby="gif-titulo-arquivo">
+    <h2 class="secao-titulo" id="gif-titulo-arquivo">
+      <span class="numero">1</span>
+      Vídeo e intervalo
+    </h2>
+
+    <input
+      type="file"
+      id="gifArquivo"
+      accept="video/*"
+      aria-describedby="gifInfo"
+    >
+
+    <p id="gifInfo" class="ajuda" aria-live="polite"></p>
+
+    <video
+      id="gifVideoFonte"
+      muted
+      playsinline
+      webkit-playsinline
+      preload="metadata"
+      style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10000px;top:0"
+    ></video>
+
+    <div class="linha-label" style="margin-top:17px">
+      <label for="gifIntervalo">Intervalo entre quadros</label>
+      <span class="valor" id="gifIntervaloTxt">0,2 s</span>
+    </div>
+
+    <input
+      type="range"
+      id="gifIntervalo"
+      min="0.2"
+      max="1.0"
+      value="0.2"
+      step="0.1"
+    >
+
+    <div class="rotulos">
+      <span>0,2 s (mais quadros)</span>
+      <span>1,0 s (menos quadros)</span>
+    </div>
+
+    <p id="gifResumoExtracao" class="ajuda" style="margin-top:10px"></p>
+
+    <p id="gifAviso" class="aviso" hidden aria-live="polite"></p>
+
+    <button id="gifExtrairBtn" class="primario" type="button" disabled>
+      <span class="spinner" id="gifSpinExtrair" hidden></span>
+      <span id="gifBtnExtrairTxt">Extrair quadros do vídeo</span>
+    </button>
+
+    <button id="gifCancelarExtracao" class="secundario" type="button" hidden>
+      Cancelar extração
+    </button>
+  </section>
+
+  <section class="card" aria-labelledby="gif-titulo-quadros">
+    <h2 class="secao-titulo" id="gif-titulo-quadros">
+      <span class="numero">2</span>
+      Seleção dos quadros
+    </h2>
+
+    <label>Modo de seleção</label>
+    <div class="modo-toggle" role="group" aria-label="Modo de seleção de quadros">
+      <button type="button" class="modo-opcao ativo" id="gifModoAuto">
+        Automático (alternados)
+      </button>
+      <button type="button" class="modo-opcao" id="gifModoManual">
+        Manual (escolher)
+      </button>
+    </div>
+
+    <p id="gifModoDescricao" class="ajuda" style="margin-top:10px">
+      Modo automático ativo: mantém os quadros alternados (1, 3, 5, 7…) e descarta os intermediários.
+    </p>
+
+    <div id="gifControlesManuais" class="acoes" hidden>
+      <button type="button" class="secundario" id="gifSelecionarTodos">
+        Selecionar todos
+      </button>
+      <button type="button" class="secundario" id="gifDesmarcarTodos">
+        Limpar seleção
+      </button>
+      <button type="button" class="secundario" id="gifAplicarAlternados">
+        Alternados (1, 3, 5…)
+      </button>
+    </div>
+
+    <p id="gifContagemQuadros" class="ajuda" style="margin-top:12px" aria-live="polite">
+      Nenhum quadro extraído ainda.
+    </p>
+
+    <div id="gifGradeQuadros" class="grade-quadros-gif" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="gif-titulo-export">
+    <h2 class="secao-titulo" id="gif-titulo-export">
+      <span class="numero">3</span>
+      Prévia, velocidade e GIF
+    </h2>
+
+    <div class="linha-label">
+      <label for="gifVelocidade">Velocidade da animação</label>
+      <span class="valor" id="gifVelocidadeTxt">1,0× (Original)</span>
+    </div>
+
+    <input
+      type="range"
+      id="gifVelocidade"
+      min="0.25"
+      max="3.0"
+      value="1.0"
+      step="0.05"
+    >
+
+    <div class="rotulos">
+      <span>0,25× (Mais lento)</span>
+      <span>1,0×</span>
+      <span>3,0× (Mais rápido)</span>
+    </div>
+
+    <p id="gifTempoQuadroInfo" class="ajuda" style="margin-top:10px"></p>
+
+    <div id="gifPreviewArea" hidden>
+      <label style="margin-top:16px">Prévia animada (antes de baixar)</label>
+      <canvas
+        id="gifPreviewCanvas"
+        aria-label="Prévia animada do GIF com os quadros e velocidade selecionados"
+      ></canvas>
+
+      <div class="acoes">
+        <button type="button" class="secundario" id="gifTogglePreview">
+          Pausar prévia
+        </button>
+      </div>
+    </div>
+
+    <button id="gifGerarBtn" class="primario" type="button" disabled>
+      <span class="spinner" id="gifSpinGerar" hidden></span>
+      <span id="gifBtnGerarTxt">Gerar GIF animado</span>
+    </button>
+
+    <button id="gifCancelarGeracao" class="secundario" type="button" hidden>
+      Cancelar geração
+    </button>
+
+    <p class="nota">
+      Todo o processamento ocorre localmente no seu aparelho, sem envio para servidores.
+      Verifique a prévia acima antes de gerar o arquivo final.
+    </p>
+
+    <div id="gifProgBox" class="progresso" hidden aria-live="polite">
+      <p id="gifProgPct">0%</p>
+      <progress id="gifProg" value="0" max="1" aria-label="Progresso do GIF"></progress>
+      <p id="gifProgTxt"></p>
+    </div>
+
+    <p id="gifStatus" role="status" aria-live="polite"></p>
+
+    <div id="gifSaida" class="saida"></div>
+  </section>
+
+</main>
+</div>
+
+</div>
+
+<script>
+'use strict';
+
+(function iniciarAbas() {
+  const tabSplit = document.getElementById('tabSplit');
+  const tabGif = document.getElementById('tabGif');
+  const painelSplit = document.getElementById('painel-split');
+  const painelGif = document.getElementById('painel-gif');
+  const cabSobre = document.getElementById('cabecalhoSobretitulo');
+  const cabTitulo = document.getElementById('cabecalhoTitulo');
+  const cabSub = document.getElementById('cabecalhoSub');
+
+  function ativarAba(aba) {
+    const ehSplit = aba === 'split';
+
+    tabSplit.classList.toggle('ativa', ehSplit);
+    tabSplit.setAttribute('aria-selected', ehSplit ? 'true' : 'false');
+
+    tabGif.classList.toggle('ativa', !ehSplit);
+    tabGif.setAttribute('aria-selected', !ehSplit ? 'true' : 'false');
+
+    painelSplit.hidden = !ehSplit;
+    painelGif.hidden = ehSplit;
+
+    if (ehSplit) {
+      cabSobre.textContent = 'Editor de carrossel';
+      cabTitulo.textContent = 'Split Video';
+      cabSub.textContent = 'Divida um vídeo em páginas prontas para publicar.';
+    } else {
+      cabSobre.textContent = 'Criador de animação';
+      cabTitulo.textContent = 'Gif Video';
+      cabSub.textContent = 'Extraia quadros do vídeo e gere um GIF animado no seu aparelho.';
+    }
+
+    window.dispatchEvent(new CustomEvent('troca-aba', { detail: { aba } }));
+  }
+
+  tabSplit.addEventListener('click', () => ativarAba('split'));
+  tabGif.addEventListener('click', () => ativarAba('gif'));
+})();
+
+(function moduloSplitVideo() {
+const $ = id => document.getElementById(id);
+const prev = $('prev');
+const enq = $('enquadro');
+const go = $('go');
+const info = $('info');
+const status = $('status');
+const prog = $('prog');
+const saida = $('saida');
+const ectx = enq.getContext('2d');
+
+const PAGINA = 1080;
+const Q_MIN = 8;
+const Q_MAX = 35;
+const AUDIO_BITRATE = 192000;
+const FPS_EXPORTACAO = 60;
+const PREVIEW_MAX_LARGURA = 2160;
+const PREVIEW_MAX_ALTURA = 1800;
+
+let urlOrigem = null;
+let nomeBase = 'video';
+let W = 0, H = 0, dur = 0;
+let marcadas = new Set();
+let ultimoN = 0;
+let bloqueioQual = false;
+let gravando = false;
+let cancelarSolicitado = false;
+let offX = 0, offY = 0;
+let travaTela = null;
+let inicioGeral = 0;
+let fila = [];
+let recorderAtual = null;
+let resolverGravacaoAtual = null;
+let urlsDownloads = [];
+let audioContexto = null;
+let audioSourceNode = null;
+let audioMonitor = null;
+let audioResumePromise = null;
+let taxaReferenciaReal = null;
+let identificadorCarregamento = 0;
+let rafPreview = 0;
+let pointerAtivo = false;
+let ultimoPonto = null;
+
+(function iniciarTema() {
+  const raiz = document.documentElement;
+  const botao = $('tema');
+
+  function aplicar(tema) {
+    raiz.setAttribute('data-tema', tema);
+    botao.textContent = tema === 'escuro' ? '☀️' : '🌙';
+    botao.setAttribute(
+      'aria-label',
+      tema === 'escuro' ? 'Ativar tema claro' : 'Ativar tema escuro'
+    );
+  }
+
+  let salvo = null;
+
+  try {
+    salvo = localStorage.getItem('split-tema-v5');
+  } catch (_) {}
+
+  aplicar(salvo === 'claro' ? 'claro' : 'escuro');
+
+  botao.addEventListener('click', () => {
+    const novo =
+      raiz.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
+
+    aplicar(novo);
+
+    try {
+      localStorage.setItem('split-tema-v5', novo);
+    } catch (_) {}
+  });
+})();
+
+function par(x) {
+  return Math.max(2, Math.floor(x / 2) * 2);
+}
+
+function formatarTempo(segundos) {
+  const s = Math.max(0, Math.round(segundos));
+
+  if (s < 60) return `${s} s`;
+
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+
+  return `${m} min ${String(r).padStart(2, '0')} s`;
+}
+
+function formatarMB(bytes) {
+  const mb = bytes / (1024 * 1024);
+
+  return mb >= 1024
+    ? `${(mb / 1024).toFixed(2)} GB`
+    : `${mb.toFixed(1)} MB`;
+}
+
+function limitarNumero(valor, min, max) {
+  return Math.max(min, Math.min(max, valor));
+}
+
+function mostrarStatus(mensagem, tipo = '') {
+  status.textContent = mensagem;
+  status.className = tipo ? `status-${tipo}` : '';
+}
+
+function revogarDownloads() {
+  for (const url of urlsDownloads) {
+    try {
+      URL.revokeObjectURL(url);
+    } catch (_) {}
+  }
+
+  urlsDownloads = [];
+}
+
+function barraParaMbps(valor) {
+  return Q_MIN * Math.pow(Q_MAX / Q_MIN, valor / 100);
+}
+
+function mbpsParaBarra(mbps) {
+  const m = limitarNumero(mbps, Q_MIN, Q_MAX);
+
+  return 100 * Math.log(m / Q_MIN) / Math.log(Q_MAX / Q_MIN);
+}
+
+function nomeQualidade(valor) {
+  if (valor >= 82) return 'Muito alta';
+  if (valor >= 58) return 'Alta';
+  if (valor >= 30) return 'Recomendada';
+
+  return 'Econômica';
+}
+
+function atualizarEstimativa() {
+  const m = Number($('mbps').value);
+  const qtd = marcadas.size;
+
+  if (!dur || !qtd || !Number.isFinite(m) || m <= 0) {
+    $('estimativa').textContent =
+      'Selecione um vídeo e pelo menos uma página para estimar o tamanho.';
+
+    return;
+  }
+
+  let estimativaPorPagina;
+  let origem;
+
+  if (Number.isFinite(taxaReferenciaReal) && taxaReferenciaReal > 0) {
+    estimativaPorPagina =
+      (taxaReferenciaReal * 1000000 * dur / 8) * 1.04;
+
+    origem =
+      `Referência baseada na taxa real da primeira página (${taxaReferenciaReal.toFixed(2)} Mbps)`;
+  } else {
+    estimativaPorPagina =
+      ((m * 1000000 + AUDIO_BITRATE) * dur / 8) * 1.035;
+
+    origem =
+      `Projeção teórica usando ${m.toFixed(1)} Mbps solicitados`;
+  }
+
+  const total = estimativaPorPagina * qtd;
+
+  const avisoMemoria =
+    total > 400 * 1024 * 1024
+      ? ' Atenção: o volume projetado é alto. Em celulares, gere menos páginas por vez para reduzir o risco de falta de memória.'
+      : '';
+
+  $('estimativa').textContent =
+    `${origem}: aproximadamente ${formatarMB(estimativaPorPagina)} por página e ${formatarMB(total)} no total. O tamanho real depende do codec, do conteúdo e do navegador.${avisoMemoria}`;
+}
+
+$('qual').addEventListener('input', () => {
+  if (bloqueioQual) return;
+
+  taxaReferenciaReal = null;
+
+  const valor = Number($('qual').value);
+  const mbps = barraParaMbps(valor);
+
+  $('mbps').value = mbps.toFixed(1);
+  $('qualNome').textContent = nomeQualidade(valor);
+
+  atualizarEstimativa();
+});
+
+$('mbps').addEventListener('input', () => {
+  taxaReferenciaReal = null;
+
+  const m = Number($('mbps').value);
+
+  if (!Number.isFinite(m) || m <= 0) {
+    atualizarEstimativa();
+    return;
+  }
+
+  const ajustado = limitarNumero(m, Q_MIN, Q_MAX);
+  const v = mbpsParaBarra(ajustado);
+
+  bloqueioQual = true;
+  $('qual').value = String(Math.round(v));
+  bloqueioQual = false;
+
+  $('qualNome').textContent = nomeQualidade(v);
+
+  atualizarEstimativa();
+});
+
+$('qual').value = '68';
+$('mbps').value = barraParaMbps(68).toFixed(1);
+$('qualNome').textContent = nomeQualidade(68);
+
+function cortador() {
+  const n = Number($('n').value);
+  const [a, b] = $('modo').value.split(':').map(Number);
+
+  return {
+    n,
+    w: n * PAGINA,
+    h: par(PAGINA * b / a)
+  };
+}
+
+function escalaVideo() {
+  if (!H) return 1;
+
+  const c = cortador();
+
+  return (c.h / H) * Number($('zoom').value) / 100;
+}
+
+function limitarPosicao() {
+  if (!W || !H) return;
+
+  const c = cortador();
+  const s = escalaVideo();
+
+  const vw = W * s;
+  const vh = H * s;
+
+  if (vw >= c.w) {
+    offX = Math.min(0, Math.max(c.w - vw, offX));
+  } else {
+    offX = Math.min(c.w - vw, Math.max(0, offX));
+  }
+
+  if (vh >= c.h) {
+    offY = Math.min(0, Math.max(c.h - vh, offY));
+  } else {
+    offY = Math.min(c.h - vh, Math.max(0, offY));
+  }
+}
+
+function centralizar() {
+  const c = cortador();
+  const s = escalaVideo();
+
+  offX = (c.w - W * s) / 2;
+  offY = (c.h - H * s) / 2;
+
+  limitarPosicao();
+}
+
+function desenharRegiao(ctx, x, y, w, h, destW, destH) {
+  const s = escalaVideo();
+
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, destW, destH);
+
+  if (prev.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+
+  const k = destW / w;
+
+  try {
+    ctx.drawImage(
+      prev,
+      0,
+      0,
+      W,
+      H,
+      (offX - x) * k,
+      (offY - y) * k,
+      W * s * k,
+      H * s * k
+    );
+  } catch (err) {}
+}
+
+function avisosEnquadramento() {
+  const c = cortador();
+  const s = escalaVideo();
+
+  const vw = W * s;
+  const vh = H * s;
+  const msgs = [];
+
+  if (vw < c.w - 1) {
+    msgs.push(
+      `O vídeo cobre ${Math.round(vw)} de ${c.w} px de largura; o restante ficará preto.`
+    );
+  } else if (vw > c.w + 1) {
+    msgs.push(
+      `A imagem ultrapassa a largura total em ${Math.round(vw - c.w)} px; essa sobra será cortada.`
+    );
+  }
+
+  if (vh < c.h - 1) {
+    msgs.push(
+      'A altura do vídeo não preenche o formato selecionado. Aumente o zoom para preencher.'
+    );
+  }
+
+  $('aviso').textContent = msgs.join(' ');
+  $('aviso').hidden = !msgs.length;
+}
+
+function redesenhar() {
+  if (!W) return;
+
+  const c = cortador();
+
+  const fator = Math.min(
+    1,
+    PREVIEW_MAX_LARGURA / c.w,
+    PREVIEW_MAX_ALTURA / c.h
+  );
+
+  const larguraPreview = Math.max(2, Math.round(c.w * fator));
+  const alturaPreview = Math.max(2, Math.round(c.h * fator));
+
+  if (enq.width !== larguraPreview) {
+    enq.width = larguraPreview;
+  }
+
+  if (enq.height !== alturaPreview) {
+    enq.height = alturaPreview;
+  }
+
+  desenharRegiao(
+    ectx,
+    0,
+    0,
+    c.w,
+    c.h,
+    larguraPreview,
+    alturaPreview
+  );
+
+  ectx.strokeStyle = '#f3c969';
+  ectx.lineWidth = Math.max(1, Math.min(3, larguraPreview / 720));
+  ectx.setLineDash([
+    Math.max(3, larguraPreview / 180),
+    Math.max(2, larguraPreview / 240)
+  ]);
+
+  const escalaPreview = larguraPreview / c.w;
+
+  for (let i = 0; i <= c.n; i++) {
+    const x = i * PAGINA * escalaPreview;
+
+    ectx.beginPath();
+    ectx.moveTo(x, 0);
+    ectx.lineTo(x, alturaPreview);
+    ectx.stroke();
+  }
+
+  ectx.setLineDash([]);
+}
+
+function montarPaginas() {
+  if (!W) return;
+
+  const c = cortador();
+  const box = $('paginas');
+
+  box.replaceChildren();
+
+  for (let i = 1; i <= c.n; i++) {
+    const d = document.createElement('div');
+
+    d.className = 'pag' + (marcadas.has(i) ? ' sel' : '');
+
+    const cv = document.createElement('canvas');
+
+    cv.width = 270;
+    cv.height = Math.round(270 * c.h / PAGINA);
+
+    desenharRegiao(
+      cv.getContext('2d'),
+      (i - 1) * PAGINA,
+      0,
+      PAGINA,
+      c.h,
+      cv.width,
+      cv.height
+    );
+
+    const l = document.createElement('label');
+    const cb = document.createElement('input');
+
+    cb.type = 'checkbox';
+    cb.checked = marcadas.has(i);
+    cb.setAttribute('aria-label', `Selecionar página ${i}`);
+
+    cb.addEventListener('change', () => {
+      if (cb.checked) {
+        marcadas.add(i);
+      } else {
+        marcadas.delete(i);
+      }
+
+      d.classList.toggle('sel', cb.checked);
+      atualizarEstimativa();
+    });
+
+    l.append(cb, document.createTextNode(`Página ${i}`));
+    d.append(cv, l);
+    box.append(d);
+  }
+}
+
+function atualizarTudo(recentralizar) {
+  if (!W || gravando) return;
+
+  const c = cortador();
+
+  $('nTxt').textContent = c.n;
+
+  if (c.n !== ultimoN) {
+    marcadas = new Set(
+      Array.from({ length: c.n }, (_, i) => i + 1)
+    );
+
+    ultimoN = c.n;
+    recentralizar = true;
+  }
+
+  const z = Number($('zoom').value);
+
+  $('zoomTxt').textContent =
+    z === 100 ? 'Ajustado' : `${z}%`;
+
+  if (recentralizar) {
+    centralizar();
+  } else {
+    limitarPosicao();
+  }
+
+  avisosEnquadramento();
+  redesenhar();
+  montarPaginas();
+
+  info.textContent =
+    `Vídeo original: ${W} × ${H} px · ${formatarTempo(dur)}. Saída: ${c.n} página(s) de 1080 × ${c.h} px.`;
+
+  const compatibilidade = verificarCompatibilidade();
+
+  go.disabled = !compatibilidade.ok || gravando;
+
+  atualizarEstimativa();
+}
+
+function atualizarPreviaQuandoPronta() {
+  const tentar = () => {
+    if (prev.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && W) {
+      atualizarTudo(false);
+      return true;
+    }
+
+    return false;
+  };
+
+  if (tentar()) return;
+
+  prev.addEventListener('loadeddata', tentar, { once: true });
+  prev.addEventListener('canplay', tentar, { once: true });
+  prev.addEventListener('seeked', tentar, { once: true });
+
+  let tentativas = 0;
+
+  const intervalo = setInterval(() => {
+    if (tentar() || ++tentativas > 30) {
+      clearInterval(intervalo);
+    }
+  }, 250);
+}
+
+function detectarAudioFonte() {
+  try {
+    if (
+      prev.audioTracks &&
+      typeof prev.audioTracks.length === 'number'
+    ) {
+      return prev.audioTracks.length > 0;
+    }
+  } catch (_) {}
+
+  if (typeof prev.mozHasAudio === 'boolean') {
+    return prev.mozHasAudio;
+  }
+
+  if (
+    typeof prev.webkitAudioDecodedByteCount === 'number' &&
+    prev.webkitAudioDecodedByteCount > 0
+  ) {
+    return true;
+  }
+
+  return null;
+}
+
+function atualizarAvisoAudio() {
+  const aviso = $('avisoAudio');
+  const temAudio = detectarAudioFonte();
+
+  if (temAudio === false) {
+    aviso.textContent =
+      'Não foi identificada uma faixa de áudio neste vídeo. Os arquivos gerados provavelmente ficarão sem som.';
+
+    aviso.hidden = false;
+  } else if (temAudio === null) {
+    aviso.textContent =
+      'O navegador não confirmou se o vídeo possui áudio. A captura será testada durante a exportação; confira o primeiro arquivo antes de gerar todas as páginas.';
+
+    aviso.hidden = false;
+  } else {
+    aviso.textContent =
+      'Faixa de áudio identificada. A exportação tentará preservá-la; confira o som no primeiro arquivo.';
+
+    aviso.hidden = false;
+  }
+}
+
+$('arquivo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+
+  if (!f) return;
+
+  if (f.type && !f.type.startsWith('video/')) {
+    mostrarStatus('Escolha um arquivo de vídeo válido.', 'erro');
+    e.target.value = '';
+    return;
+  }
+
+  if (gravando) {
+    e.target.value = '';
+    return;
+  }
+
+  const tokenCarregamento = ++identificadorCarregamento;
+
+  revogarDownloads();
+
+  taxaReferenciaReal = null;
+
+  nomeBase =
+    (f.name || 'video')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[\\/:*?"<>|]+/g, '_') || 'video';
+
+  if (urlOrigem) {
+    URL.revokeObjectURL(urlOrigem);
+  }
+
+  urlOrigem = URL.createObjectURL(f);
+
+  saida.replaceChildren();
+
+  $('progBox').hidden = true;
+  enq.hidden = true;
+  $('dica').hidden = true;
+  $('play').hidden = true;
+  $('centro').hidden = true;
+  $('aviso').hidden = true;
+  $('avisoAudio').hidden = true;
+
+  mostrarStatus('');
+
+  info.textContent = 'Carregando informações do vídeo…';
+
+  go.disabled = true;
+
+  ultimoN = 0;
+
+  W = 0;
+  H = 0;
+  dur = 0;
+
+  prev.pause();
+  prev.muted = true;
+  prev.src = urlOrigem;
+  prev.load();
+
+  prev.onloadedmetadata = () => {
+    if (tokenCarregamento !== identificadorCarregamento) return;
+
+    W = prev.videoWidth;
+    H = prev.videoHeight;
+
+    dur = Number.isFinite(prev.duration) ? prev.duration : 0;
+
+    if (!W || !H || !dur) {
+      mostrarStatus(
+        'Não foi possível ler a duração ou a resolução deste vídeo. Tente outro arquivo.',
+        'erro'
+      );
+
+      go.disabled = true;
+      return;
+    }
+
+    const c0 = cortador();
+    const larguraEscalada = W * (c0.h / H);
+
+    $('n').value = String(
+      Math.max(1, Math.min(10, Math.round(larguraEscalada / PAGINA)))
+    );
+
+    $('zoom').value = '100';
+
+    enq.hidden = false;
+    $('dica').hidden = false;
+    $('play').hidden = false;
+    $('centro').hidden = false;
+
+    try {
+      prev.currentTime = Math.min(1, dur / 2);
+    } catch (_) {}
+
+    atualizarAvisoAudio();
+    verificarCompatibilidade();
+    atualizarPreviaQuandoPronta();
+  };
+
+  prev.onerror = () => {
+    if (tokenCarregamento !== identificadorCarregamento) return;
+
+    mostrarStatus(
+      'O navegador não conseguiu abrir este vídeo. Verifique o formato do arquivo.',
+      'erro'
+    );
+  };
+});
+
+prev.addEventListener('loadeddata', () => {
+  if (W && !gravando && prev.paused) {
+    redesenhar();
+    montarPaginas();
+  }
+});
+
+prev.addEventListener('seeked', () => {
+  if (W && !gravando && prev.paused) {
+    redesenhar();
+    montarPaginas();
+  }
+});
+
+['n', 'modo'].forEach(id => {
+  $(id).addEventListener('input', () => atualizarTudo(true));
+});
+
+$('zoom').addEventListener('input', () => atualizarTudo(false));
+
+$('centro').addEventListener('click', () => atualizarTudo(true));
+
+$('todas').addEventListener('click', () => {
+  marcadas = new Set(
+    Array.from(
+      { length: Number($('n').value) },
+      (_, i) => i + 1
+    )
+  );
+
+  atualizarTudo(false);
+});
+
+$('nenhuma').addEventListener('click', () => {
+  marcadas = new Set();
+  atualizarTudo(false);
+});
+
+function pararLoopPrevia() {
+  if (rafPreview) {
+    cancelAnimationFrame(rafPreview);
+  }
+
+  rafPreview = 0;
+}
+
+function loopPrevia() {
+  pararLoopPrevia();
+
+  const desenhar = () => {
+    if (prev.paused || prev.ended || gravando) {
+      pararLoopPrevia();
+
+      if (!gravando) {
+        montarPaginas();
+      }
+
+      return;
+    }
+
+    redesenhar();
+
+    rafPreview = requestAnimationFrame(desenhar);
+  };
+
+  rafPreview = requestAnimationFrame(desenhar);
+}
+
+$('play').addEventListener('click', async () => {
+  if (gravando || !W) return;
+
+  if (prev.paused) {
+    try {
+      prev.muted = true;
+
+      await prev.play();
+
+      $('play').textContent = 'Parar prévia';
+
+      loopPrevia();
+    } catch (err) {
+      mostrarStatus(
+        'Não foi possível reproduzir a prévia neste momento.',
+        'erro'
+      );
+    }
+  } else {
+    prev.pause();
+
+    pararLoopPrevia();
+
+    $('play').textContent = 'Tocar prévia';
+
+    redesenhar();
+    montarPaginas();
+  }
+});
+
+function pontoCanvas(e) {
+  const r = enq.getBoundingClientRect();
+  const c = cortador();
+
+  return {
+    x: (e.clientX - r.left) * (c.w / r.width),
+    y: (e.clientY - r.top) * (c.h / r.height)
+  };
+}
+
+enq.addEventListener('pointerdown', e => {
+  if (gravando || !W) return;
+
+  pointerAtivo = true;
+  ultimoPonto = pontoCanvas(e);
+
+  try {
+    enq.setPointerCapture(e.pointerId);
+  } catch (_) {}
+
+  enq.style.cursor = 'grabbing';
+});
+
+enq.addEventListener('pointermove', e => {
+  if (!pointerAtivo || !ultimoPonto) return;
+
+  const p = pontoCanvas(e);
+
+  offX += p.x - ultimoPonto.x;
+  offY += p.y - ultimoPonto.y;
+
+  ultimoPonto = p;
+
+  limitarPosicao();
+  avisosEnquadramento();
+  redesenhar();
+});
+
+function fimArrasto() {
+  if (!pointerAtivo) return;
+
+  pointerAtivo = false;
+  ultimoPonto = null;
+
+  enq.style.cursor = 'grab';
+
+  montarPaginas();
+}
+
+enq.addEventListener('pointerup', fimArrasto);
+enq.addEventListener('pointercancel', fimArrasto);
+
+function esperarEvento(
+  elemento,
+  evento,
+  timeoutMs,
+  eventosErro = ['error']
+) {
+  return new Promise((resolve, reject) => {
+    let concluido = false;
+
+    const limpar = () => {
+      clearTimeout(timer);
+
+      elemento.removeEventListener(evento, sucesso);
+
+      eventosErro.forEach(nome => {
+        elemento.removeEventListener(nome, falha);
+      });
+    };
+
+    const sucesso = ev => {
+      if (concluido) return;
+
+      concluido = true;
+      limpar();
+      resolve(ev);
+    };
+
+    const falha = ev => {
+      if (concluido) return;
+
+      concluido = true;
+      limpar();
+
+      reject(
+        new Error(`Ocorreu um erro durante o evento ${ev.type}.`)
+      );
+    };
+
+    const timer = setTimeout(() => {
+      if (concluido) return;
+
+      concluido = true;
+      limpar();
+
+      reject(
+        new Error(`O navegador demorou demais para responder (${evento}).`)
+      );
+    }, timeoutMs);
+
+    elemento.addEventListener(evento, sucesso, { once: true });
+
+    eventosErro.forEach(nome => {
+      elemento.addEventListener(nome, falha, { once: true });
+    });
+  });
+}
+
+async function buscarTempo(tempo) {
+  const alvo = limitarNumero(
+    tempo,
+    0,
+    Math.max(0, dur - 0.04)
+  );
+
+  if (
+    Math.abs(prev.currentTime - alvo) < 0.035 &&
+    prev.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+  ) {
+    return;
+  }
+
+  const espera = esperarEvento(
+    prev,
+    'seeked',
+    15000,
+    ['error', 'abort']
+  );
+
+  try {
+    prev.currentTime = alvo;
+  } catch (err) {
+    await espera.catch(() => {});
+    throw err;
+  }
+
+  await espera;
+}
+
+async function prepararAudioPagina() {
+  prev.muted = false;
+  prev.volume = 1;
+
+  const deteccao = detectarAudioFonte();
+
+  if (deteccao === false) {
+    return {
+      tracks: [],
+      estado: 'sem-audio',
+      cleanup: () => {}
+    };
+  }
+
+  if (audioSourceNode && audioContexto) {
+    try {
+      if (audioContexto.state === 'suspended') {
+        if (audioResumePromise) {
+          await audioResumePromise;
+        }
+
+        if (audioContexto.state === 'suspended') {
+          await audioContexto.resume();
+        }
+      }
+
+      const destino = audioContexto.createMediaStreamDestination();
+
+      audioSourceNode.connect(destino);
+
+      const tracks = destino.stream.getAudioTracks();
+
+      if (tracks.length) {
+        return {
+          tracks,
+          estado: deteccao === true ? 'capturado' : 'nao-confirmado',
+
+          cleanup: () => {
+            try {
+              audioSourceNode.disconnect(destino);
+            } catch (_) {}
+
+            tracks.forEach(t => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+          }
+        };
+      }
+
+      try {
+        audioSourceNode.disconnect(destino);
+      } catch (_) {}
+    } catch (_) {}
+  }
+
+  const metodoCaptura =
+    prev.captureStream ||
+    prev.mozCaptureStream ||
+    prev.webkitCaptureStream;
+
+  if (typeof metodoCaptura === 'function') {
+    try {
+      const captura = metodoCaptura.call(prev);
+      const faixasAudio = captura.getAudioTracks();
+
+      if (faixasAudio.length) {
+        captura.getVideoTracks().forEach(t => {
+          try {
+            t.stop();
+          } catch (_) {}
+        });
+
+        return {
+          tracks: faixasAudio,
+          estado: deteccao === true ? 'capturado' : 'nao-confirmado',
+
+          cleanup: () => {
+            faixasAudio.forEach(t => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+          }
+        };
+      }
+
+      captura.getTracks().forEach(t => {
+        try {
+          t.stop();
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
+  const AudioContextCtor =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (AudioContextCtor) {
+    try {
+      if (!audioContexto || audioContexto.state === 'closed') {
+        audioContexto = new AudioContextCtor();
+
+        audioSourceNode =
+          audioContexto.createMediaElementSource(prev);
+
+        audioMonitor = audioContexto.createGain();
+        audioMonitor.gain.value = 0;
+
+        audioSourceNode.connect(audioMonitor);
+        audioMonitor.connect(audioContexto.destination);
+      }
+
+      if (audioContexto.state === 'suspended') {
+        await audioContexto.resume();
+      }
+
+      const destino = audioContexto.createMediaStreamDestination();
+
+      audioSourceNode.connect(destino);
+
+      const tracks = destino.stream.getAudioTracks();
+
+      if (tracks.length) {
+        return {
+          tracks,
+          estado: deteccao === true ? 'capturado' : 'nao-confirmado',
+
+          cleanup: () => {
+            try {
+              audioSourceNode.disconnect(destino);
+            } catch (_) {}
+
+            tracks.forEach(t => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+          }
+        };
+      }
+
+      try {
+        audioSourceNode.disconnect(destino);
+      } catch (_) {}
+    } catch (_) {}
+  }
+
+  return {
+    tracks: [],
+    estado: 'indisponivel',
+    cleanup: () => {}
+  };
+}
+
+function formatosCandidatos() {
+  return [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm'
+  ];
+}
+
+function escolherFormato() {
+  if (!window.MediaRecorder) {
+    throw new Error(
+      'Este navegador não oferece suporte à gravação de vídeo (MediaRecorder).'
+    );
+  }
+
+  if (typeof MediaRecorder.isTypeSupported === 'function') {
+    for (const tipo of formatosCandidatos()) {
+      try {
+        if (MediaRecorder.isTypeSupported(tipo)) {
+          return tipo;
+        }
+      } catch (_) {}
+    }
+
+    return '';
+  }
+
+  return '';
+}
+
+function nomeFormato(mime) {
+  if (!mime) {
+    return 'formato automático do navegador';
+  }
+
+  return mime.includes('mp4')
+    ? 'MP4'
+    : mime.includes('webm')
+      ? 'WebM'
+      : mime;
+}
+
+function verificarCompatibilidade() {
+  const avisos = [];
+
+  if (!window.MediaRecorder) {
+    avisos.push('Este navegador não oferece MediaRecorder.');
+  }
+
+  if (
+    typeof HTMLCanvasElement.prototype.captureStream !== 'function'
+  ) {
+    avisos.push(
+      'Este navegador não consegue capturar o canvas para exportação.'
+    );
+  }
+
+  let mime = '';
+
+  try {
+    mime = escolherFormato();
+  } catch (_) {}
+
+  const el = $('compatibilidade');
+
+  if (avisos.length) {
+    el.textContent =
+      avisos.join(' ') +
+      ' Tente uma versão atualizada do Safari ou Chrome em outro dispositivo.';
+
+    el.className = 'nota erro';
+
+    return {
+      ok: false,
+      mime
+    };
+  }
+
+  el.textContent =
+    `Exportação disponível. Formato preferido: ${nomeFormato(mime)}. O navegador pode escolher outro formato compatível.`;
+
+  el.className = 'nota ok';
+
+  return {
+    ok: true,
+    mime
+  };
+}
+
+function criarRecorder(stream, bitrate) {
+  const mime = escolherFormato();
+
+  const base = {
+    videoBitsPerSecond: bitrate,
+    audioBitsPerSecond: AUDIO_BITRATE
+  };
+
+  if (mime) {
+    try {
+      return new MediaRecorder(stream, {
+        ...base,
+        mimeType: mime
+      });
+    } catch (_) {}
+  }
+
+  try {
+    return new MediaRecorder(stream, base);
+  } catch (primeiroErro) {
+    try {
+      return new MediaRecorder(stream, {
+        videoBitsPerSecond: bitrate
+      });
+    } catch (_) {
+      throw new Error(
+        `Não foi possível iniciar a gravação neste navegador. ${primeiroErro.message || ''}`
+      );
+    }
+  }
+}
+
+function iniciarAudioNoClique() {
+  const AudioContextCtor =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextCtor) {
+    return Promise.resolve(false);
+  }
+
+  try {
+    if (!audioContexto || audioContexto.state === 'closed') {
+      audioContexto = new AudioContextCtor();
+
+      audioSourceNode =
+        audioContexto.createMediaElementSource(prev);
+
+      audioMonitor = audioContexto.createGain();
+      audioMonitor.gain.value = 0;
+
+      audioSourceNode.connect(audioMonitor);
+      audioMonitor.connect(audioContexto.destination);
+    }
+
+    if (audioContexto.state === 'suspended') {
+      audioResumePromise = audioContexto
+        .resume()
+        .then(() => true)
+        .catch(() => false);
+
+      return audioResumePromise;
+    }
+
+    audioResumePromise = Promise.resolve(true);
+
+    return audioResumePromise;
+  } catch (_) {
+    audioResumePromise = Promise.resolve(false);
+
+    return audioResumePromise;
+  }
+}
+
+async function travarTela() {
+  try {
+    if ('wakeLock' in navigator && navigator.wakeLock.request) {
+      travaTela = await navigator.wakeLock.request('screen');
+    }
+  } catch (_) {
+    travaTela = null;
+  }
+}
+
+function soltarTela() {
+  try {
+    if (travaTela) {
+      travaTela.release();
+    }
+  } catch (_) {}
+
+  travaTela = null;
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (gravando && !document.hidden) {
+    travarTela();
+  }
+});
+
+function atualizarProgresso(indice, fracao, total) {
+  const geral = Math.min(1, (indice + fracao) / total);
+  const pct = Math.floor(geral * 100);
+
+  prog.value = geral;
+
+  $('progPct').textContent = `${pct}%`;
+  $('btnTxt').textContent = `Gerando… ${pct}%`;
+
+  const decorrido =
+    (performance.now() - inicioGeral) / 1000;
+
+  let resta = '';
+
+  if (geral > 0.015) {
+    resta =
+      ` Restam aproximadamente ${formatarTempo(decorrido / geral - decorrido)}.`;
+  }
+
+  $('progTxt').textContent =
+    `Página ${fila[indice]} (${indice + 1} de ${total}): ${Math.floor(fracao * 100)}% concluída.${resta}`;
+}
+
+function aguardarFimDoVideo() {
+  return new Promise((resolve, reject) => {
+    let finalizado = false;
+    let timerParado = null;
+    let ultimoTempo = prev.currentTime;
+    let ultimoAvanco = performance.now();
+
+    const limiteMs = Math.max(
+      60000,
+      dur * 1000 * 2 + 30000
+    );
+
+    const encerrar = (erro = null) => {
+      if (finalizado) return;
+
+      finalizado = true;
+
+      clearInterval(verificar);
+      clearTimeout(timerParado);
+
+      prev.removeEventListener('ended', aoTerminar);
+      prev.removeEventListener('error', aoErro);
+
+      resolverGravacaoAtual = null;
+
+      erro ? reject(erro) : resolve();
+    };
+
+    const aoTerminar = () => encerrar();
+
+    const aoErro = () => {
+      encerrar(
+        new Error(
+          'O vídeo apresentou um erro durante a reprodução.'
+        )
+      );
+    };
+
+    const verificar = setInterval(() => {
+      if (cancelarSolicitado) {
+        encerrar(new Error('Processamento cancelado.'));
+        return;
+      }
+
+      if (Math.abs(prev.currentTime - ultimoTempo) > 0.01) {
+        ultimoTempo = prev.currentTime;
+        ultimoAvanco = performance.now();
+      } else if (
+        !prev.paused &&
+        !prev.ended &&
+        performance.now() - ultimoAvanco > 12000
+      ) {
+        mostrarStatus(
+          'A reprodução está demorando para avançar. Mantenha a página aberta e o aparelho ativo.'
+        );
+      }
+    }, 900);
+
+    const limitePagina = setTimeout(() => {
+      encerrar(
+        new Error(
+          'A gravação demorou mais do que o esperado e foi interrompida para evitar travamento.'
+        )
+      );
+    }, limiteMs);
+
+    timerParado = limitePagina;
+
+    prev.addEventListener('ended', aoTerminar, { once: true });
+    prev.addEventListener('error', aoErro, { once: true });
+
+    resolverGravacaoAtual = encerrar;
+
+    prev.play().catch(err => {
+      encerrar(
+        new Error(
+          `O navegador não conseguiu reproduzir o vídeo para exportação: ${err.message || 'reprodução bloqueada'}.`
+        )
+      );
+    });
+  });
+}
+
+function criarLinkDownload(
+  blob,
+  indice,
+  altura,
+  bitrateSolicitado,
+  audioEstado
+) {
+  const tipo = blob.type || 'video/webm';
+
+  const extensao =
+    tipo.includes('mp4')
+      ? 'mp4'
+      : tipo.includes('webm')
+        ? 'webm'
+        : 'video';
+
+  const nomeArquivo =
+    `${nomeBase}_pagina${indice}.${extensao}`;
+
+  const url = URL.createObjectURL(blob);
+
+  urlsDownloads.push(url);
+
+  const taxaEfetiva =
+    dur > 0
+      ? (blob.size * 8 / dur / 1000000)
+      : 0;
+
+  const a = document.createElement('a');
+
+  a.className = 'dl';
+  a.href = url;
+  a.download = nomeArquivo;
+
+  const titulo = document.createElement('span');
+  titulo.textContent = `Baixar página ${indice}`;
+
+  const detalhe = document.createElement('span');
+
+  detalhe.className = 'dl-sub';
+
+  const textoAudio =
+    audioEstado === 'sem-audio' ||
+    audioEstado === 'indisponivel'
+      ? ' · sem áudio'
+      : audioEstado === 'nao-confirmado'
+        ? ' · áudio não confirmado'
+        : ' · faixa de áudio conectada';
+
+  detalhe.textContent =
+    `${PAGINA} × ${altura} px · ${formatarMB(blob.size)} · alvo ${(bitrateSolicitado / 1000000).toFixed(1)} Mbps · ${taxaEfetiva.toFixed(2)} Mbps efetivos${textoAudio} · ${nomeFormato(tipo)}`;
+
+  a.append(titulo, detalhe);
+
+  a.addEventListener('click', async ev => {
+    try {
+      if (
+        navigator.share &&
+        navigator.canShare &&
+        typeof File !== 'undefined'
+      ) {
+        const arquivo = new File(
+          [blob],
+          nomeArquivo,
+          { type: tipo }
+        );
+
+        if (navigator.canShare({ files: [arquivo] })) {
+          ev.preventDefault();
+
+          try {
+            await navigator.share({
+              files: [arquivo],
+              title: nomeArquivo
+            });
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              mostrarStatus(
+                'Não foi possível abrir o compartilhamento. Toque novamente ou tente o link de download.',
+                'erro'
+              );
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  });
+
+  saida.append(a);
+
+  return {
+    nomeArquivo,
+    taxaEfetiva,
+    tipo
+  };
+}
+
+async function gravarPagina(
+  indicePagina,
+  bitrate,
+  indiceFila,
+  total
+) {
+  const c = cortador();
+
+  const canvas = document.createElement('canvas');
+
+  canvas.width = PAGINA;
+  canvas.height = c.h;
+
+  const ctx = canvas.getContext('2d', {
+    alpha: false
+  });
+
+  if (!ctx) {
+    throw new Error(
+      'Não foi possível criar a área de renderização neste aparelho.'
+    );
+  }
+
+  if (typeof canvas.captureStream !== 'function') {
+    throw new Error(
+      'Este navegador não permite capturar o vídeo do canvas.'
+    );
+  }
+
+  const videoStream =
+    canvas.captureStream(FPS_EXPORTACAO);
+
+  if (!videoStream.getVideoTracks().length) {
+    throw new Error(
+      'O navegador não disponibilizou uma faixa de vídeo para exportação.'
+    );
+  }
+
+  let audioInfo = {
+    tracks: [],
+    estado: 'indisponivel',
+    cleanup: () => {}
+  };
+
+  let recorder = null;
+  let chunks = [];
+  let relogio = null;
+  let finalizou = false;
+  let desenhoAtivo = false;
+  let idFrameVideo = 0;
+  let idRafCanvas = 0;
+
+  const xOrigem = (indicePagina - 1) * PAGINA;
+
+  const desenharQuadro = () => {
+    if (!desenhoAtivo) return;
+
+    desenharRegiao(
+      ctx,
+      xOrigem,
+      0,
+      PAGINA,
+      c.h,
+      PAGINA,
+      c.h
+    );
+
+    if (
+      typeof prev.requestVideoFrameCallback === 'function'
+    ) {
+      idFrameVideo =
+        prev.requestVideoFrameCallback(desenharQuadro);
+    } else {
+      idRafCanvas =
+        requestAnimationFrame(desenharQuadro);
+    }
+  };
+
+  const iniciarDesenho = () => {
+    desenhoAtivo = true;
+    desenharQuadro();
+  };
+
+  const pararDesenho = () => {
+    desenhoAtivo = false;
+
+    if (
+      idFrameVideo &&
+      typeof prev.cancelVideoFrameCallback === 'function'
+    ) {
+      try {
+        prev.cancelVideoFrameCallback(idFrameVideo);
+      } catch (_) {}
+    }
+
+    if (idRafCanvas) {
+      cancelAnimationFrame(idRafCanvas);
+    }
+
+    idFrameVideo = 0;
+    idRafCanvas = 0;
+  };
+
+  try {
+    await buscarTempo(0);
+
+    audioInfo = await prepararAudioPagina();
+
+    if (cancelarSolicitado) {
+      throw new Error('Processamento cancelado.');
+    }
+
+    audioInfo.tracks.forEach(track => {
+      if (track && track.readyState === 'live') {
+        videoStream.addTrack(track);
+      }
+    });
+
+    if (indiceFila === 0) {
+      if (
+        audioInfo.estado === 'indisponivel' &&
+        detectarAudioFonte() !== false
+      ) {
+        const seguirSemAudio = window.confirm(
+          'Não foi possível capturar o áudio deste vídeo neste navegador. Deseja continuar e gerar os arquivos sem áudio?'
+        );
+
+        if (!seguirSemAudio) {
+          throw new Error(
+            'Exportação cancelada: captura de áudio indisponível.'
+          );
+        }
+      }
+
+      if (audioInfo.estado === 'sem-audio') {
+        $('avisoAudio').textContent =
+          'Este vídeo não possui uma faixa de áudio detectável. Os arquivos serão gerados sem som.';
+
+        $('avisoAudio').hidden = false;
+      } else if (audioInfo.estado === 'indisponivel') {
+        $('avisoAudio').textContent =
+          'Não foi possível capturar o áudio neste navegador. O arquivo desta tentativa será gerado sem som.';
+
+        $('avisoAudio').hidden = false;
+      } else if (audioInfo.estado === 'nao-confirmado') {
+        $('avisoAudio').textContent =
+          'A captura de áudio foi preparada, mas o navegador não permite confirmar a faixa original. Confira o som no primeiro arquivo.';
+
+        $('avisoAudio').hidden = false;
+      } else {
+        $('avisoAudio').textContent =
+          'Faixa de áudio conectada à gravação.';
+
+        $('avisoAudio').hidden = false;
+      }
+    }
+
+    recorder = criarRecorder(videoStream, bitrate);
+
+    recorderAtual = recorder;
+
+    recorder.ondataavailable = ev => {
+      if (ev.data && ev.data.size) {
+        chunks.push(ev.data);
+      }
+    };
+
+    let erroRecorder = null;
+
+    const parada = new Promise(resolve => {
+      const limite = setTimeout(() => {
+        erroRecorder = new Error(
+          'O navegador não finalizou o arquivo de vídeo no tempo esperado.'
+        );
+
+        resolve();
+      }, 20000);
+
+      recorder.onstop = () => {
+        clearTimeout(limite);
+        resolve();
+      };
+
+      recorder.onerror = ev => {
+        clearTimeout(limite);
+
+        erroRecorder = new Error(
+          ev.error && ev.error.message
+            ? ev.error.message
+            : 'O gravador apresentou um erro.'
+        );
+
+        if (resolverGravacaoAtual) {
+          resolverGravacaoAtual(erroRecorder);
+        }
+
+        resolve();
+      };
+    });
+
+    let ultimoT = -1;
+    let ultimoMov = performance.now();
+
+    const msgNormal =
+      `Gerando a página ${indicePagina}. Mantenha esta página aberta.`;
+
+    mostrarStatus(msgNormal);
+
+    relogio = setInterval(() => {
+      const t = prev.currentTime;
+
+      if (t > ultimoT + 0.015) {
+        ultimoT = t;
+        ultimoMov = performance.now();
+      } else if (
+        !prev.ended &&
+        performance.now() - ultimoMov > 10000
+      ) {
+        mostrarStatus(
+          'O vídeo parece estar pausado. Mantenha o aparelho ativo e esta página em primeiro plano.'
+        );
+      }
+
+      atualizarProgresso(
+        indiceFila,
+        Math.min(1, dur ? t / dur : 0),
+        total
+      );
+    }, 350);
+
+    if (cancelarSolicitado) {
+      throw new Error('Processamento cancelado.');
+    }
+
+    desenharRegiao(
+      ctx,
+      xOrigem,
+      0,
+      PAGINA,
+      c.h,
+      PAGINA,
+      c.h
+    );
+
+    recorder.start(1000);
+
+    iniciarDesenho();
+
+    await aguardarFimDoVideo();
+
+    pararDesenho();
+
+    finalizou = true;
+
+    await new Promise(resolve => setTimeout(resolve, 180));
+
+    if (recorder.state !== 'inactive') {
+      recorder.stop();
+    }
+
+    await parada;
+
+    if (erroRecorder) {
+      throw erroRecorder;
+    }
+
+    if (cancelarSolicitado) {
+      throw new Error('Processamento cancelado.');
+    }
+
+    const mime =
+      recorder.mimeType ||
+      (chunks[0] && chunks[0].type) ||
+      'video/webm';
+
+    const blob = new Blob(chunks, {
+      type: mime
+    });
+
+    if (!blob.size) {
+      throw new Error(
+        `A página ${indicePagina} foi gravada, mas o arquivo ficou vazio.`
+      );
+    }
+
+    const resultado = criarLinkDownload(
+      blob,
+      indicePagina,
+      c.h,
+      bitrate,
+      audioInfo.estado
+    );
+
+    if (
+      indiceFila === 0 &&
+      resultado.taxaEfetiva > 0
+    ) {
+      taxaReferenciaReal = resultado.taxaEfetiva;
+      atualizarEstimativa();
+    }
+
+    if (audioInfo.estado === 'nao-confirmado') {
+      $('avisoAudio').textContent =
+        'A faixa de áudio foi conectada, mas o navegador não permite confirmar o conteúdo sonoro do arquivo. Reproduza a primeira página para verificar.';
+    } else if (audioInfo.estado === 'indisponivel') {
+      $('avisoAudio').textContent =
+        'O vídeo foi exportado sem áudio porque o navegador não permitiu capturá-lo.';
+    }
+
+    atualizarProgresso(indiceFila, 1, total);
+
+    mostrarStatus(
+      `Página ${indicePagina} pronta: ${formatarMB(blob.size)} · taxa efetiva ${resultado.taxaEfetiva.toFixed(2)} Mbps.`,
+      'ok'
+    );
+
+    return {
+      blob,
+      audioEstado: audioInfo.estado,
+      taxaEfetiva: resultado.taxaEfetiva
+    };
+
+  } catch (err) {
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+      } catch (_) {}
+    }
+
+    throw err;
+
+  } finally {
+    pararDesenho();
+
+    if (relogio) {
+      clearInterval(relogio);
+    }
+
+    if (recorderAtual === recorder) {
+      recorderAtual = null;
+    }
+
+    try {
+      audioInfo.cleanup();
+    } catch (_) {}
+
+    videoStream.getVideoTracks().forEach(track => {
+      try {
+        track.stop();
+      } catch (_) {}
+    });
+
+    chunks = [];
+
+    if (!finalizou && prev.paused === false) {
+      prev.pause();
+    }
+  }
+}
+
+function bloquearControles(bloquear) {
+  [
+    'arquivo',
+    'n',
+    'modo',
+    'zoom',
+    'qual',
+    'mbps',
+    'todas',
+    'nenhuma',
+    'centro',
+    'play',
+    'tema'
+  ].forEach(id => {
+    const el = $(id);
+
+    if (el) {
+      el.disabled = bloquear;
+    }
+  });
+
+  document
+    .querySelectorAll('#paginas input[type="checkbox"]')
+    .forEach(el => {
+      el.disabled = bloquear;
+    });
+
+  $('cancelar').disabled = !bloquear;
+}
+
+async function cancelarProcessamento() {
+  if (!gravando || cancelarSolicitado) return;
+
+  cancelarSolicitado = true;
+
+  $('cancelar').disabled = true;
+  $('cancelar').textContent = 'Cancelando…';
+
+  mostrarStatus(
+    'Cancelando com segurança a gravação atual…'
+  );
+
+  try {
+    prev.pause();
+  } catch (_) {}
+
+  if (resolverGravacaoAtual) {
+    resolverGravacaoAtual(
+      new Error('Processamento cancelado.')
+    );
+  }
+
+  if (
+    recorderAtual &&
+    recorderAtual.state !== 'inactive'
+  ) {
+    try {
+      recorderAtual.stop();
+    } catch (_) {}
+  }
+}
+
+$('cancelar').addEventListener(
+  'click',
+  cancelarProcessamento
+);
+
+go.addEventListener('click', async () => {
+  if (gravando || !W) return;
+
+  fila = Array.from(marcadas).sort((a, b) => a - b);
+
+  if (!fila.length) {
+    mostrarStatus(
+      'Selecione pelo menos uma página antes de gerar os vídeos.',
+      'erro'
+    );
+
+    return;
+  }
+
+  const mbps = Number($('mbps').value);
+
+  if (
+    !Number.isFinite(mbps) ||
+    mbps < Q_MIN ||
+    mbps > Q_MAX
+  ) {
+    mostrarStatus(
+      `Informe uma taxa entre ${Q_MIN} e ${Q_MAX} Mbps.`,
+      'erro'
+    );
+
+    return;
+  }
+
+  const compatibilidade = verificarCompatibilidade();
+
+  if (!compatibilidade.ok) {
+    mostrarStatus(
+      'Este navegador não oferece os recursos necessários para exportar. Atualize o navegador ou tente outro dispositivo.',
+      'erro'
+    );
+
+    return;
+  }
+
+  const tipoEscolhido = compatibilidade.mime;
+
+  revogarDownloads();
+  saida.replaceChildren();
+
+  prev.pause();
+  pararLoopPrevia();
+
+  $('play').textContent = 'Tocar prévia';
+
+  cancelarSolicitado = false;
+  taxaReferenciaReal = null;
+
+  gravando = true;
+
+  document.body.classList.add('gravando');
+
+  bloquearControles(true);
+
+  go.disabled = true;
+  go.classList.add('ocupado');
+
+  $('spin').hidden = false;
+  $('btnTxt').textContent = 'Preparando…';
+
+  $('cancelar').hidden = false;
+  $('cancelar').disabled = false;
+  $('cancelar').textContent = 'Cancelar processamento';
+
+  $('progBox').hidden = false;
+
+  prog.value = 0;
+
+  $('progPct').textContent = '0%';
+  $('progTxt').textContent = 'Preparando a primeira página…';
+
+  $('progBox').scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+
+  inicioGeral = performance.now();
+
+  prev.muted = false;
+  prev.volume = 1;
+
+  const audioPronto = iniciarAudioNoClique();
+
+  await audioPronto;
+
+  await travarTela();
+
+  $('compatibilidade').textContent =
+    `Formato solicitado: ${nomeFormato(tipoEscolhido)}. O tipo final será confirmado pelo gravador.`;
+
+  let concluidas = 0;
+  let erroFinal = null;
+
+  try {
+    const bitrate = Math.round(mbps * 1000000);
+    const total = fila.length;
+
+    for (let k = 0; k < total; k++) {
+      if (cancelarSolicitado) break;
+
+      atualizarProgresso(k, 0, total);
+
+      await gravarPagina(
+        fila[k],
+        bitrate,
+        k,
+        total
+      );
+
+      concluidas++;
+    }
+
+    if (cancelarSolicitado) {
+      mostrarStatus(
+        `Processamento cancelado. ${concluidas} página(s) concluída(s) continuam disponíveis para download.`,
+        'erro'
+      );
+
+      $('progTxt').textContent =
+        'Processamento interrompido pelo usuário.';
+
+    } else {
+      prog.value = 1;
+      $('progPct').textContent = '100%';
+
+      $('progTxt').textContent =
+        `Concluído! ${concluidas} página(s) gerada(s). Confira o tamanho e a taxa efetiva exibidos em cada botão.`;
+
+      mostrarStatus(
+        'Exportação concluída. Use os botões abaixo para salvar os vídeos.',
+        'ok'
+      );
+    }
+
+  } catch (err) {
+    erroFinal = err;
+
+    if (
+      cancelarSolicitado ||
+      (err && err.message === 'Processamento cancelado.')
+    ) {
+      mostrarStatus(
+        `Processamento cancelado. ${concluidas} página(s) concluída(s) continuam disponíveis.`,
+        'erro'
+      );
+
+      $('progTxt').textContent =
+        'Processamento interrompido pelo usuário.';
+
+    } else {
+      mostrarStatus(
+        `Não foi possível concluir a exportação: ${err.message || 'erro desconhecido'}`,
+        'erro'
+      );
+
+      $('progTxt').textContent =
+        'A exportação foi interrompida. As páginas concluídas continuam disponíveis.';
+    }
+
+  } finally {
+    soltarTela();
+
+    try {
+      prev.pause();
+    } catch (_) {}
+
+    prev.muted = true;
+
+    gravando = false;
+
+    document.body.classList.remove('gravando');
+
+    bloquearControles(false);
+
+    go.classList.remove('ocupado');
+
+    $('spin').hidden = true;
+    $('btnTxt').textContent = 'Gerar vídeos';
+
+    $('cancelar').hidden = true;
+    $('cancelar').disabled = true;
+
+    go.disabled = !W || !verificarCompatibilidade().ok;
+
+    try {
+      await buscarTempo(Math.min(1, dur / 2));
+    } catch (_) {}
+
+    if (W) {
+      redesenhar();
+      montarPaginas();
+    }
+
+    if (erroFinal && !cancelarSolicitado) {
+      console.error('Falha na exportação:', erroFinal);
+    }
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  pararLoopPrevia();
+
+  if (
+    recorderAtual &&
+    recorderAtual.state !== 'inactive'
+  ) {
+    try {
+      recorderAtual.stop();
+    } catch (_) {}
+  }
+
+  try {
+    prev.pause();
+  } catch (_) {}
+
+  revogarDownloads();
+
+  if (urlOrigem) {
+    try {
+      URL.revokeObjectURL(urlOrigem);
+    } catch (_) {}
+  }
+
+  soltarTela();
+
+  if (
+    audioContexto &&
+    audioContexto.state !== 'closed'
+  ) {
+    try {
+      audioContexto.close();
+    } catch (_) {}
+  }
+});
+})();
+
+(function moduloGifVideo() {
+  const $ = id => document.getElementById(id);
+
+  const inputArquivo = $('gifArquivo');
+  const videoFonte = $('gifVideoFonte');
+  const infoEl = $('gifInfo');
+  const avisoEl = $('gifAviso');
+  const sliderIntervalo = $('gifIntervalo');
+  const txtIntervalo = $('gifIntervaloTxt');
+  const resumoExtracao = $('gifResumoExtracao');
+  const btnExtrair = $('gifExtrairBtn');
+  const spinExtrair = $('gifSpinExtrair');
+  const txtBtnExtrair = $('gifBtnExtrairTxt');
+  const btnCancelarExtracao = $('gifCancelarExtracao');
+
+  const btnModoAuto = $('gifModoAuto');
+  const btnModoManual = $('gifModoManual');
+  const descModo = $('gifModoDescricao');
+  const controlesManuais = $('gifControlesManuais');
+  const btnSelTodos = $('gifSelecionarTodos');
+  const btnDesmTodos = $('gifDesmarcarTodos');
+  const btnAplicarAlt = $('gifAplicarAlternados');
+  const contagemQuadrosEl = $('gifContagemQuadros');
+  const gradeQuadros = $('gifGradeQuadros');
+
+  const sliderVelocidade = $('gifVelocidade');
+  const txtVelocidade = $('gifVelocidadeTxt');
+  const tempoQuadroInfo = $('gifTempoQuadroInfo');
+  const previewArea = $('gifPreviewArea');
+  const previewCanvas = $('gifPreviewCanvas');
+  const previewCtx = previewCanvas.getContext('2d');
+  const btnTogglePreview = $('gifTogglePreview');
+
+  const btnGerar = $('gifGerarBtn');
+  const spinGerar = $('gifSpinGerar');
+  const txtBtnGerar = $('gifBtnGerarTxt');
+  const btnCancelarGeracao = $('gifCancelarGeracao');
+  const progBox = $('gifProgBox');
+  const progPct = $('gifProgPct');
+  const progBar = $('gifProg');
+  const progTxt = $('gifProgTxt');
+  const statusEl = $('gifStatus');
+  const saidaEl = $('gifSaida');
+
+  const MAX_LADO_GIF = 480;
+
+  let gifUrlOrigem = null;
+  let gifNomeBase = 'animacao';
+  let gifW = 0;
+  let gifH = 0;
+  let gifDur = 0;
+  let gifOutW = 0;
+  let gifOutH = 0;
+
+  let quadrosExtraidos = [];
+  let modoSelecao = 'auto';
+  let intervaloUsadoNaExtracao = 0.2;
+
+  let extraindo = false;
+  let cancelarExtracaoFlag = false;
+  let gerandoGif = false;
+  let cancelarGeracaoFlag = false;
+
+  let previewRodando = true;
+  let previewTimer = null;
+  let previewIndiceAtual = 0;
+  let urlsGifDownloads = [];
+  let tokenCarregamentoGif = 0;
+
+  function formatarNumeroBR(num, casas = 1) {
+    return num.toFixed(casas).replace('.', ',');
+  }
+
+  function formatarTempoGif(seg) {
+    const s = Math.max(0, Math.round(seg));
+    if (s < 60) return `${s} s`;
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m} min ${String(r).padStart(2, '0')} s`;
+  }
+
+  function formatarTamanho(bytes) {
+    const mb = bytes / (1024 * 1024);
+    return mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
+  function mostrarStatusGif(msg, tipo = '') {
+    statusEl.textContent = msg;
+    statusEl.className = tipo ? `status-${tipo}` : '';
+  }
+
+  function revogarDownloadsGif() {
+    for (const u of urlsGifDownloads) {
+      try { URL.revokeObjectURL(u); } catch (_) {}
+    }
+    urlsGifDownloads = [];
+  }
+
+  function pararPreviewAnimada() {
+    if (previewTimer) {
+      clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+  }
+
+  function calcularQuadrosEstimados(duracao, intervalo) {
+    if (!duracao || duracao <= 0) return 0;
+    return Math.floor(duracao / intervalo) + 1;
+  }
+
+  function atualizarResumoExtracao() {
+    const intervalo = Number(sliderIntervalo.value);
+    txtIntervalo.textContent = `${formatarNumeroBR(intervalo, 1)} s`;
+
+    if (!gifDur) {
+      resumoExtracao.textContent = 'Envie um vídeo para calcular a quantidade de quadros.';
+      avisoEl.hidden = true;
+      return;
+    }
+
+    const totalEst = calcularQuadrosEstimados(gifDur, intervalo);
+    const mantidosAuto = Math.ceil(totalEst / 2);
+
+    resumoExtracao.textContent =
+      `Serão extraídos aproximadamente ${totalEst} quadro(s) ao longo de ${formatarTempoGif(gifDur)} (cerca de ${mantidosAuto} mantidos no modo automático).`;
+
+    if (totalEst > 250) {
+      avisoEl.textContent =
+        `Atenção: ${totalEst} quadros é um volume alto para celulares. Aumentar o intervalo (ex.: 0,4 s ou 0,5 s) acelera o processamento no iPhone.`;
+      avisoEl.hidden = false;
+    } else {
+      avisoEl.hidden = true;
+    }
+  }
+
+  sliderIntervalo.addEventListener('input', atualizarResumoExtracao);
+
+  function calcularDelayMsPorQuadro() {
+    const velocidade = Number(sliderVelocidade.value) || 1.0;
+    const selecionados = quadrosExtraidos.filter(q => q.selected);
+
+    let passoOriginalSeg = intervaloUsadoNaExtracao * (modoSelecao === 'auto' ? 2 : 1);
+
+    if (selecionados.length >= 2) {
+      const spanTempo = selecionados[selecionados.length - 1].time - selecionados[0].time;
+      if (spanTempo > 0) {
+        passoOriginalSeg = spanTempo / (selecionados.length - 1);
+      }
+    }
+
+    const delaySeg = passoOriginalSeg / velocidade;
+    return Math.max(20, Math.min(655350, Math.round(delaySeg * 1000)));
+  }
+
+  function atualizarInfoVelocidade() {
+    const vel = Number(sliderVelocidade.value);
+    let rotulo = `${formatarNumeroBR(vel, 2)}×`;
+    if (Math.abs(vel - 1.0) < 0.01) rotulo = '1,0× (Original)';
+    else if (vel < 1.0) rotulo += ' (Mais lento)';
+    else rotulo += ' (Mais rápido)';
+
+    txtVelocidade.textContent = rotulo;
+
+    const selecionados = quadrosExtraidos.filter(q => q.selected);
+    if (!selecionados.length) {
+      tempoQuadroInfo.textContent = 'A velocidade ajusta o ritmo final da animação sem alterar os quadros extraídos.';
+      return;
+    }
+
+    const delayMs = calcularDelayMsPorQuadro();
+    const duracaoFinalGif = (delayMs * selecionados.length) / 1000;
+
+    tempoQuadroInfo.textContent =
+      `Cada quadro ficará visível por ${formatarNumeroBR(delayMs / 1000, 2)} s · Duração total do GIF: ${formatarNumeroBR(duracaoFinalGif, 1)} s (${selecionados.length} quadros).`;
+  }
+
+  sliderVelocidade.addEventListener('input', atualizarInfoVelocidade);
+
+  function iniciarPreviewAnimada() {
+    pararPreviewAnimada();
+
+    const selecionados = quadrosExtraidos.filter(q => q.selected);
+    if (!selecionados.length || !gifOutW || !gifOutH) {
+      previewArea.hidden = true;
+      return;
+    }
+
+    previewArea.hidden = false;
+    previewCanvas.width = gifOutW;
+    previewCanvas.height = gifOutH;
+
+    if (previewIndiceAtual >= selecionados.length) {
+      previewIndiceAtual = 0;
+    }
+
+    const passo = () => {
+      const listaAtual = quadrosExtraidos.filter(q => q.selected);
+      if (!listaAtual.length) {
+        previewArea.hidden = true;
+        return;
+      }
+
+      if (previewIndiceAtual >= listaAtual.length) {
+        previewIndiceAtual = 0;
+      }
+
+      const quadro = listaAtual[previewIndiceAtual];
+      previewCtx.clearRect(0, 0, gifOutW, gifOutH);
+      previewCtx.drawImage(quadro.canvas, 0, 0, gifOutW, gifOutH);
+
+      previewIndiceAtual = (previewIndiceAtual + 1) % listaAtual.length;
+
+      if (previewRodando) {
+        previewTimer = setTimeout(passo, calcularDelayMsPorQuadro());
+      }
+    };
+
+    passo();
+  }
+
+  btnTogglePreview.addEventListener('click', () => {
+    previewRodando = !previewRodando;
+    btnTogglePreview.textContent = previewRodando ? 'Pausar prévia' : 'Continuar prévia';
+    if (previewRodando) {
+      iniciarPreviewAnimada();
+    } else {
+      pararPreviewAnimada();
+    }
+  });
+
+  window.addEventListener('troca-aba', ev => {
+    if (ev.detail && ev.detail.aba !== 'gif') {
+      pararPreviewAnimada();
+    } else if (ev.detail && ev.detail.aba === 'gif' && previewRodando && quadrosExtraidos.some(q => q.selected)) {
+      iniciarPreviewAnimada();
+    }
+  });
+
+  function aplicarRegraAlternados() {
+    quadrosExtraidos.forEach((q, idx) => {
+      q.selected = (idx % 2 === 0);
+    });
+  }
+
+  function atualizarInterfaceSelecao() {
+    const total = quadrosExtraidos.length;
+    const selecionados = quadrosExtraidos.filter(q => q.selected).length;
+
+    if (!total) {
+      contagemQuadrosEl.textContent = 'Nenhum quadro extraído ainda.';
+      gradeQuadros.hidden = true;
+      btnGerar.disabled = true;
+      previewArea.hidden = true;
+      pararPreviewAnimada();
+      return;
+    }
+
+    contagemQuadrosEl.textContent =
+      `${selecionados} de ${total} quadro(s) selecionados para o GIF.`;
+
+    btnGerar.disabled = selecionados === 0 || gerandoGif || extraindo;
+
+    if (modoSelecao === 'manual') {
+      gradeQuadros.hidden = false;
+      renderizarGradeManual();
+    } else {
+      gradeQuadros.hidden = true;
+    }
+
+    atualizarInfoVelocidade();
+
+    if (selecionados > 0) {
+      iniciarPreviewAnimada();
+    } else {
+      previewArea.hidden = true;
+      pararPreviewAnimada();
+    }
+  }
+
+  function renderizarGradeManual() {
+    gradeQuadros.replaceChildren();
+
+    quadrosExtraidos.forEach((q, idx) => {
+      const card = document.createElement('div');
+      card.className = 'pag ' + (q.selected ? 'sel' : 'descartado');
+
+      const thumb = document.createElement('canvas');
+      thumb.width = q.canvas.width;
+      thumb.height = q.canvas.height;
+      thumb.getContext('2d').drawImage(q.canvas, 0, 0);
+
+      const lbl = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = q.selected;
+      cb.setAttribute('aria-label', `Quadro ${idx + 1}`);
+
+      cb.addEventListener('change', () => {
+        q.selected = cb.checked;
+        card.className = 'pag ' + (q.selected ? 'sel' : 'descartado');
+
+        const selCount = quadrosExtraidos.filter(item => item.selected).length;
+        contagemQuadrosEl.textContent =
+          `${selCount} de ${quadrosExtraidos.length} quadro(s) selecionados para o GIF.`;
+        btnGerar.disabled = selCount === 0 || gerandoGif || extraindo;
+        atualizarInfoVelocidade();
+
+        if (selCount > 0) {
+          iniciarPreviewAnimada();
+        } else {
+          previewArea.hidden = true;
+          pararPreviewAnimada();
+        }
+      });
+
+      lbl.append(cb, document.createTextNode(`#${idx + 1} (${formatarNumeroBR(q.time, 1)}s)`));
+      card.append(thumb, lbl);
+      gradeQuadros.append(card);
+    });
+  }
+
+  function definirModo(novoModo) {
+    modoSelecao = novoModo;
+    const ehAuto = novoModo === 'auto';
+
+    btnModoAuto.classList.toggle('ativo', ehAuto);
+    btnModoManual.classList.toggle('ativo', !ehAuto);
+    controlesManuais.hidden = ehAuto;
+
+    if (ehAuto) {
+      descModo.textContent =
+        'Modo automático ativo: mantém os quadros alternados (1, 3, 5, 7…) e descarta os intermediários.';
+      if (quadrosExtraidos.length) {
+        aplicarRegraAlternados();
+      }
+    } else {
+      descModo.textContent =
+        'Modo manual ativo: toque nos quadros abaixo para escolher exatamente quais farão parte do GIF.';
+    }
+
+    atualizarInterfaceSelecao();
+  }
+
+  btnModoAuto.addEventListener('click', () => {
+    if (extraindo || gerandoGif) return;
+    definirModo('auto');
+  });
+
+  btnModoManual.addEventListener('click', () => {
+    if (extraindo || gerandoGif) return;
+    definirModo('manual');
+  });
+
+  btnSelTodos.addEventListener('click', () => {
+    if (extraindo || gerandoGif) return;
+    quadrosExtraidos.forEach(q => { q.selected = true; });
+    atualizarInterfaceSelecao();
+  });
+
+  btnDesmTodos.addEventListener('click', () => {
+    if (extraindo || gerandoGif) return;
+    quadrosExtraidos.forEach(q => { q.selected = false; });
+    atualizarInterfaceSelecao();
+  });
+
+  btnAplicarAlt.addEventListener('click', () => {
+    if (extraindo || gerandoGif) return;
+    aplicarRegraAlternados();
+    atualizarInterfaceSelecao();
+  });
+
+  inputArquivo.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+
+    if (f.type && !f.type.startsWith('video/')) {
+      mostrarStatusGif('Escolha um arquivo de vídeo válido.', 'erro');
+      e.target.value = '';
+      return;
+    }
+
+    if (extraindo || gerandoGif) {
+      e.target.value = '';
+      return;
+    }
+
+    const token = ++tokenCarregamentoGif;
+
+    pararPreviewAnimada();
+    revogarDownloadsGif();
+    saidaEl.replaceChildren();
+    quadrosExtraidos = [];
+    atualizarInterfaceSelecao();
+
+    progBox.hidden = true;
+    mostrarStatusGif('');
+
+    gifNomeBase =
+      (f.name || 'animacao')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[\\/:*?"<>|]+/g, '_') || 'animacao';
+
+    if (gifUrlOrigem) {
+      URL.revokeObjectURL(gifUrlOrigem);
+    }
+
+    gifUrlOrigem = URL.createObjectURL(f);
+    gifW = 0;
+    gifH = 0;
+    gifDur = 0;
+    btnExtrair.disabled = true;
+    infoEl.textContent = 'Lendo informações do vídeo…';
+
+    videoFonte.pause();
+    videoFonte.muted = true;
+    videoFonte.src = gifUrlOrigem;
+    videoFonte.load();
+
+    videoFonte.onloadedmetadata = () => {
+      if (token !== tokenCarregamentoGif) return;
+
+      gifW = videoFonte.videoWidth;
+      gifH = videoFonte.videoHeight;
+      gifDur = Number.isFinite(videoFonte.duration) ? videoFonte.duration : 0;
+
+      if (!gifW || !gifH || !gifDur) {
+        infoEl.textContent = '';
+        mostrarStatusGif('Não foi possível identificar a duração ou resolução deste vídeo.', 'erro');
+        return;
+      }
+
+      const escala = Math.min(1, MAX_LADO_GIF / Math.max(gifW, gifH));
+      gifOutW = Math.max(2, Math.round((gifW * escala) / 2) * 2);
+      gifOutH = Math.max(2, Math.round((gifH * escala) / 2) * 2);
+
+      infoEl.textContent =
+        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução do GIF: ${gifOutW} × ${gifOutH} px.`;
+
+      btnExtrair.disabled = false;
+      atualizarResumoExtracao();
+    };
+
+    videoFonte.onerror = () => {
+      if (token !== tokenCarregamentoGif) return;
+      infoEl.textContent = '';
+      mostrarStatusGif('O navegador não conseguiu abrir este vídeo.', 'erro');
+    };
+  });
+
+  function buscarTempoGif(tempo) {
+    return new Promise((resolve, reject) => {
+      const alvo = Math.max(0, Math.min(tempo, Math.max(0, gifDur - 0.02)));
+
+      if (
+        Math.abs(videoFonte.currentTime - alvo) < 0.015 &&
+        videoFonte.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+      ) {
+        resolve();
+        return;
+      }
+
+      let concluido = false;
+      const limpar = () => {
+        clearTimeout(timer);
+        videoFonte.removeEventListener('seeked', aoBuscar);
+        videoFonte.removeEventListener('error', aoErro);
+      };
+
+      const aoBuscar = () => {
+        if (concluido) return;
+        concluido = true;
+        limpar();
+        resolve();
+      };
+
+      const aoErro = () => {
+        if (concluido) return;
+        concluido = true;
+        limpar();
+        reject(new Error('Erro ao posicionar o vídeo para capturar quadro.'));
+      };
+
+      const timer = setTimeout(() => {
+        if (concluido) return;
+        concluido = true;
+        limpar();
+        reject(new Error('Tempo limite excedido ao ler quadro do vídeo.'));
+      }, 12000);
+
+      videoFonte.addEventListener('seeked', aoBuscar, { once: true });
+      videoFonte.addEventListener('error', aoErro, { once: true });
+
+      try {
+        videoFonte.currentTime = alvo;
+      } catch (err) {
+        limpar();
+        reject(err);
+      }
+    });
+  }
+
+  btnCancelarExtracao.addEventListener('click', () => {
+    if (!extraindo) return;
+    cancelarExtracaoFlag = true;
+    btnCancelarExtracao.disabled = true;
+    btnCancelarExtracao.textContent = 'Cancelando…';
+  });
+
+  btnExtrair.addEventListener('click', async () => {
+    if (extraindo || gerandoGif || !gifDur) return;
+
+    const intervalo = Number(sliderIntervalo.value);
+    intervaloUsadoNaExtracao = intervalo;
+
+    const tempos = [];
+    for (let t = 0; t <= gifDur + 0.0001; t += intervalo) {
+      if (t > gifDur) break;
+      tempos.push(Number(t.toFixed(3)));
+    }
+    if (!tempos.length) tempos.push(0);
+
+    extraindo = true;
+    cancelarExtracaoFlag = false;
+    pararPreviewAnimada();
+    revogarDownloadsGif();
+    saidaEl.replaceChildren();
+    quadrosExtraidos = [];
+    gradeQuadros.replaceChildren();
+
+    inputArquivo.disabled = true;
+    sliderIntervalo.disabled = true;
+    btnExtrair.disabled = true;
+    btnExtrair.classList.add('ocupado');
+    spinExtrair.hidden = false;
+    txtBtnExtrair.textContent = 'Extraindo quadros…';
+
+    btnCancelarExtracao.hidden = false;
+    btnCancelarExtracao.disabled = false;
+    btnCancelarExtracao.textContent = 'Cancelar extração';
+
+    progBox.hidden = false;
+    progBar.value = 0;
+    progPct.textContent = '0%';
+    progTxt.textContent = `Extraindo 0 de ${tempos.length} quadros…`;
+    mostrarStatusGif('Extraindo quadros do vídeo. Mantenha esta aba aberta.');
+
+    try {
+      videoFonte.pause();
+
+      for (let i = 0; i < tempos.length; i++) {
+        if (cancelarExtracaoFlag) break;
+
+        await buscarTempoGif(tempos[i]);
+
+        const cv = document.createElement('canvas');
+        cv.width = gifOutW;
+        cv.height = gifOutH;
+        const ctx = cv.getContext('2d', { alpha: false });
+        ctx.drawImage(videoFonte, 0, 0, gifOutW, gifOutH);
+
+        quadrosExtraidos.push({
+          index: i + 1,
+          time: tempos[i],
+          canvas: cv,
+          selected: true
+        });
+
+        const fracao = (i + 1) / tempos.length;
+        const pct = Math.floor(fracao * 100);
+        progBar.value = fracao;
+        progPct.textContent = `${pct}%`;
+        progTxt.textContent = `Quadro ${i + 1} de ${tempos.length} extraído (${formatarNumeroBR(tempos[i], 1)} s).`;
+
+        if (i % 4 === 0) {
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      if (cancelarExtracaoFlag) {
+        mostrarStatusGif(
+          `Extração cancelada. ${quadrosExtraidos.length} quadro(s) capturados até o momento.`,
+          'erro'
+        );
+      } else {
+        mostrarStatusGif(
+          `Extração concluída: ${quadrosExtraidos.length} quadros prontos. Confira a prévia animada e clique em "Gerar GIF animado".`,
+          'ok'
+        );
+      }
+
+      if (quadrosExtraidos.length > 0) {
+        if (modoSelecao === 'auto') {
+          aplicarRegraAlternados();
+        }
+        previewRodando = true;
+        btnTogglePreview.textContent = 'Pausar prévia';
+      }
+
+      atualizarInterfaceSelecao();
+
+    } catch (err) {
+      mostrarStatusGif(`Falha ao extrair quadros: ${err.message || 'erro desconhecido'}`, 'erro');
+    } finally {
+      extraindo = false;
+      inputArquivo.disabled = false;
+      sliderIntervalo.disabled = false;
+      btnExtrair.disabled = false;
+      btnExtrair.classList.remove('ocupado');
+      spinExtrair.hidden = true;
+      txtBtnExtrair.textContent = 'Extrair quadros novamente';
+      btnCancelarExtracao.hidden = true;
+      btnGerar.disabled = quadrosExtraidos.filter(q => q.selected).length === 0;
+    }
+  });
+
+  function codificarQuadroLZW(indices, minCodeSize) {
+    const clearCode = 1 << minCodeSize;
+    const eoiCode = clearCode + 1;
+    let codeSize = minCodeSize + 1;
+    let nextCode = eoiCode + 1;
+
+    const out = [];
+    let bitBuf = 0;
+    let bitCount = 0;
+
+    function writeBits(code, size) {
+      bitBuf |= (code << bitCount);
+      bitCount += size;
+      while (bitCount >= 8) {
+        out.push(bitBuf & 0xff);
+        bitBuf >>= 8;
+        bitCount -= 8;
+      }
+    }
+
+    const TABLE_SIZE = 5003;
+    const keys = new Int32Array(TABLE_SIZE);
+    const vals = new Int16Array(TABLE_SIZE);
+
+    function resetTable() {
+      keys.fill(-1);
+      codeSize = minCodeSize + 1;
+      nextCode = eoiCode + 1;
+    }
+
+    resetTable();
+    writeBits(clearCode, codeSize);
+
+    if (indices.length === 0) {
+      writeBits(eoiCode, codeSize);
+      if (bitCount > 0) out.push(bitBuf & 0xff);
+      return out;
+    }
+
+    let prefix = indices[0];
+
+    for (let i = 1; i < indices.length; i++) {
+      const k = indices[i];
+      const combined = (prefix << 8) | k;
+      let h = ((prefix << 4) ^ k) % TABLE_SIZE;
+      if (h < 0) h += TABLE_SIZE;
+
+      let found = -1;
+      while (keys[h] !== -1) {
+        if (keys[h] === combined) {
+          found = vals[h];
+          break;
+        }
+        h = (h + 1) % TABLE_SIZE;
+      }
+
+      if (found !== -1) {
+        prefix = found;
+      } else {
+        writeBits(prefix, codeSize);
+
+        if (nextCode < 4096) {
+          keys[h] = combined;
+          vals[h] = nextCode++;
+          if (nextCode > (1 << codeSize) && codeSize < 12) {
+            codeSize++;
+          }
+        } else {
+          writeBits(clearCode, codeSize);
+          resetTable();
+        }
+        prefix = k;
+      }
+    }
+
+    writeBits(prefix, codeSize);
+    writeBits(eoiCode, codeSize);
+    if (bitCount > 0) {
+      out.push(bitBuf & 0xff);
+    }
+
+    return out;
+  }
+
+  function criarPaletaGlobal256() {
+    const paleta = new Uint8Array(256 * 3);
+    let idx = 0;
+
+    for (let r = 0; r < 6; r++) {
+      for (let g = 0; g < 8; g++) {
+        for (let b = 0; b < 5; b++) {
+          paleta[idx++] = Math.round((r * 255) / 5);
+          paleta[idx++] = Math.round((g * 255) / 7);
+          paleta[idx++] = Math.round((b * 255) / 4);
+        }
+      }
+    }
+
+    for (let i = 0; i < 16; i++) {
+      const v = Math.round((i * 255) / 15);
+      paleta[idx++] = v;
+      paleta[idx++] = v;
+      paleta[idx++] = v;
+    }
+
+    return paleta;
+  }
+
+  function mapearPixelsParaPaleta(rgba, totalPixels) {
+    const indices = new Uint8Array(totalPixels);
+    for (let i = 0, p = 0; i < totalPixels; i++, p += 4) {
+      const r = rgba[p];
+      const g = rgba[p + 1];
+      const b = rgba[p + 2];
+
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      if (maxC - minC < 10) {
+        const cinzaIdx = Math.round((r * 15) / 255);
+        indices[i] = 240 + Math.max(0, Math.min(15, cinzaIdx));
+      } else {
+        const ri = Math.round((r * 5) / 255);
+        const gi = Math.round((g * 7) / 255);
+        const bi = Math.round((b * 4) / 255);
+        indices[i] = ri * 40 + gi * 5 + bi;
+      }
+    }
+    return indices;
+  }
+
+  function escreverSubBlocos(bytes, stream) {
+    for (let i = 0; i < bytes.length; i += 255) {
+      const tam = Math.min(255, bytes.length - i);
+      stream.push(tam);
+      for (let j = 0; j < tam; j++) {
+        stream.push(bytes[i + j]);
+      }
+    }
+    stream.push(0);
+  }
+
+  async function montarGifBlob(quadrosSelecionados, delayMs, aoProgresso) {
+    const width = gifOutW;
+    const height = gifOutH;
+    const totalPixels = width * height;
+    const delayCentisegundos = Math.max(2, Math.min(65535, Math.round(delayMs / 10)));
+    const paleta = criarPaletaGlobal256();
+    const minCodeSize = 8;
+
+    const out = [];
+    // Cabeçalho GIF89a
+    out.push(0x47, 0x49, 0x46, 0x38, 0x39, 0x61);
+    // Logical Screen Descriptor
+    out.push(width & 0xff, (width >> 8) & 0xff);
+    out.push(height & 0xff, (height >> 8) & 0xff);
+    // Global Color Table Flag (1) + Color Resolution (7) + Sort (0) + Size (7 => 256 cores)
+    out.push(0xf7, 0, 0);
+    for (let i = 0; i < paleta.length; i++) {
+      out.push(paleta[i]);
+    }
+
+    // Netscape 2.0 Looping Extension (loop infinito)
+    out.push(
+      0x21, 0xff, 0x0b,
+      0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30,
+      0x03, 0x01, 0x00, 0x00, 0x00
+    );
+
+    for (let idx = 0; idx < quadrosSelecionados.length; idx++) {
+      if (cancelarGeracaoFlag) {
+        throw new Error('Geração de GIF cancelada.');
+      }
+
+      const q = quadrosSelecionados[idx];
+      const ctx = q.canvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const indices = mapearPixelsParaPaleta(imgData.data, totalPixels);
+      const lzwBytes = codificarQuadroLZW(indices, minCodeSize);
+
+      // Graphic Control Extension
+      out.push(
+        0x21, 0xf9, 0x04,
+        0x04, // disposal: restore to background
+        delayCentisegundos & 0xff,
+        (delayCentisegundos >> 8) & 0xff,
+        0x00, 0x00
+      );
+
+      // Image Descriptor
+      out.push(
+        0x2c,
+        0, 0, 0, 0,
+        width & 0xff, (width >> 8) & 0xff,
+        height & 0xff, (height >> 8) & 0xff,
+        0x00
+      );
+
+      out.push(minCodeSize);
+      escreverSubBlocos(lzwBytes, out);
+
+      if (aoProgresso) {
+        aoProgresso((idx + 1) / quadrosSelecionados.length, idx + 1, quadrosSelecionados.length);
+      }
+
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    // GIF Trailer
+    out.push(0x3b);
+
+    return new Blob([new Uint8Array(out)], { type: 'image/gif' });
+  }
+
+  btnCancelarGeracao.addEventListener('click', () => {
+    if (!gerandoGif) return;
+    cancelarGeracaoFlag = true;
+    btnCancelarGeracao.disabled = true;
+    btnCancelarGeracao.textContent = 'Cancelando…';
+  });
+
+  btnGerar.addEventListener('click', async () => {
+    if (gerandoGif || extraindo) return;
+
+    const selecionados = quadrosExtraidos.filter(q => q.selected);
+    if (!selecionados.length) {
+      mostrarStatusGif('Selecione pelo menos um quadro para gerar o GIF.', 'erro');
+      return;
+    }
+
+    gerandoGif = true;
+    cancelarGeracaoFlag = false;
+    revogarDownloadsGif();
+    saidaEl.replaceChildren();
+
+    btnExtrair.disabled = true;
+    btnGerar.disabled = true;
+    btnGerar.classList.add('ocupado');
+    spinGerar.hidden = false;
+    txtBtnGerar.textContent = 'Gerando GIF…';
+
+    btnCancelarGeracao.hidden = false;
+    btnCancelarGeracao.disabled = false;
+    btnCancelarGeracao.textContent = 'Cancelar geração';
+
+    progBox.hidden = false;
+    progBar.value = 0;
+    progPct.textContent = '0%';
+    progTxt.textContent = `Codificando ${selecionados.length} quadro(s)…`;
+    mostrarStatusGif('Montando arquivo GIF animado no seu aparelho…');
+
+    try {
+      const delayMs = calcularDelayMsPorQuadro();
+
+      const blob = await montarGifBlob(selecionados, delayMs, (fracao, atual, total) => {
+        const pct = Math.floor(fracao * 100);
+        progBar.value = fracao;
+        progPct.textContent = `${pct}%`;
+        progTxt.textContent = `Codificando quadro ${atual} de ${total}…`;
+      });
+
+      const nomeArquivo = `${gifNomeBase}.gif`;
+      const url = URL.createObjectURL(blob);
+      urlsGifDownloads.push(url);
+
+      const link = document.createElement('a');
+      link.className = 'dl';
+      link.href = url;
+      link.download = nomeArquivo;
+
+      const titulo = document.createElement('span');
+      titulo.textContent = `Baixar ${nomeArquivo}`;
+
+      const sub = document.createElement('span');
+      sub.className = 'dl-sub';
+      sub.textContent =
+        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · GIF`;
+
+      link.append(titulo, sub);
+
+      link.addEventListener('click', async ev => {
+        try {
+          if (navigator.share && navigator.canShare && typeof File !== 'undefined') {
+            const arquivo = new File([blob], nomeArquivo, { type: 'image/gif' });
+            if (navigator.canShare({ files: [arquivo] })) {
+              ev.preventDefault();
+              try {
+                await navigator.share({ files: [arquivo], title: nomeArquivo });
+              } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                  mostrarStatusGif('Não foi possível abrir o compartilhamento. Tente o link direto.', 'erro');
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      });
+
+      saidaEl.append(link);
+
+      progBar.value = 1;
+      progPct.textContent = '100%';
+      progTxt.textContent = `GIF pronto! ${selecionados.length} quadros (${formatarTamanho(blob.size)}).`;
+      mostrarStatusGif('GIF gerado com sucesso. Toque no botão abaixo para salvar.', 'ok');
+
+    } catch (err) {
+      if (cancelarGeracaoFlag || (err && err.message === 'Geração de GIF cancelada.')) {
+        mostrarStatusGif('Geração de GIF cancelada.', 'erro');
+        progTxt.textContent = 'Operação interrompida pelo usuário.';
+      } else {
+        mostrarStatusGif(`Falha ao gerar o GIF: ${err.message || 'erro desconhecido'}`, 'erro');
+      }
+    } finally {
+      gerandoGif = false;
+      btnExtrair.disabled = !gifDur;
+      btnGerar.disabled = quadrosExtraidos.filter(q => q.selected).length === 0;
+      btnGerar.classList.remove('ocupado');
+      spinGerar.hidden = true;
+      txtBtnGerar.textContent = 'Gerar GIF animado';
+      btnCancelarGeracao.hidden = true;
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    pararPreviewAnimada();
+    revogarDownloadsGif();
+    if (gifUrlOrigem) {
+      try { URL.revokeObjectURL(gifUrlOrigem); } catch (_) {}
+    }
+  });
+
+  atualizarResumoExtracao();
+  atualizarInfoVelocidade();
+})();
+</script>
+</body>
+</html>
