@@ -1223,7 +1223,7 @@
   <section class="card" aria-labelledby="gif-titulo-arquivo">
     <h2 class="secao-titulo" id="gif-titulo-arquivo">
       <span class="numero">1</span>
-      Vídeo e corte de quadros
+      Vídeo, corte de quadros e prévia
     </h2>
 
     <input
@@ -1333,11 +1333,11 @@
     <div id="gifGradeQuadros" class="grade-quadros-gif" hidden></div>
   </section>
 
-  <!-- 3: VELOCIDADE E EXPORTAR VÍDEO ESTILO GIF -->
+  <!-- 3: VELOCIDADE, QUALIDADE E EXPORTAR VÍDEO ESTILO GIF -->
   <section class="card" aria-labelledby="gif-titulo-export">
     <h2 class="secao-titulo" id="gif-titulo-export">
       <span class="numero">3</span>
-      Velocidade e exportar vídeo
+      Velocidade, qualidade e exportar
     </h2>
 
     <div class="linha-label">
@@ -1361,6 +1361,39 @@
     </div>
 
     <p id="gifTempoQuadroInfo" class="ajuda" style="margin-top:10px"></p>
+
+    <div class="linha-label" style="margin-top:17px">
+      <label for="gifQual">Qualidade do vídeo</label>
+      <span class="valor" id="gifQualNome">Alta</span>
+    </div>
+
+    <input
+      type="range"
+      id="gifQual"
+      min="0"
+      max="100"
+      value="68"
+      step="1"
+    >
+
+    <div class="rotulos">
+      <span>Arquivo menor (menos espaço)</span>
+      <span>Maior qualidade possível</span>
+    </div>
+
+    <label for="gifMbps">Ou informe a taxa de bits (Mbps)</label>
+
+    <input
+      type="number"
+      id="gifMbps"
+      min="2"
+      max="25"
+      step="0.5"
+      value="10.0"
+      inputmode="decimal"
+    >
+
+    <p id="gifEstimativa" class="ajuda" style="margin-top:10px" aria-live="polite"></p>
 
     <button id="gifGerarBtn" class="primario" type="button" disabled>
       <span class="spinner" id="gifSpinGerar" hidden></span>
@@ -3564,6 +3597,11 @@ window.addEventListener('pagehide', () => {
   const sliderVelocidade = $('gifVelocidade');
   const txtVelocidade = $('gifVelocidadeTxt');
   const tempoQuadroInfo = $('gifTempoQuadroInfo');
+  const sliderQual = $('gifQual');
+  const txtQualNome = $('gifQualNome');
+  const inputMbps = $('gifMbps');
+  const estimativaEl = $('gifEstimativa');
+
   const previewArea = $('gifPreviewArea');
   const previewCanvas = $('gifPreviewCanvas');
   const previewCtx = previewCanvas.getContext('2d', { alpha: false });
@@ -3581,7 +3619,8 @@ window.addEventListener('pagehide', () => {
   const saidaEl = $('gifSaida');
 
   const MAX_LADO_VIDEO = 720;
-  const BITRATE_VIDEO_LOOP = 6000000;
+  const GIF_Q_MIN = 2;
+  const GIF_Q_MAX = 25;
 
   let gifUrlOrigem = null;
   let gifNomeBase = 'animacao';
@@ -3595,6 +3634,7 @@ window.addEventListener('pagehide', () => {
   let quadrosAtivosCache = [];
   let modoSelecao = 'auto';
   let intervaloUsadoNaExtracao = 0.1;
+  let bloqueioQualGif = false;
 
   let extraindo = false;
   let cancelarExtracaoFlag = false;
@@ -3625,6 +3665,75 @@ window.addEventListener('pagehide', () => {
     const mb = bytes / (1024 * 1024);
     return mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
+
+  function limitarGif(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function barraParaMbpsGif(valor) {
+    return GIF_Q_MIN * Math.pow(GIF_Q_MAX / GIF_Q_MIN, valor / 100);
+  }
+
+  function mbpsParaBarraGif(mbps) {
+    const m = limitarGif(mbps, GIF_Q_MIN, GIF_Q_MAX);
+    return 100 * Math.log(m / GIF_Q_MIN) / Math.log(GIF_Q_MAX / GIF_Q_MIN);
+  }
+
+  function nomeQualidadeGif(valor) {
+    if (valor >= 84) return 'Máxima';
+    if (valor >= 62) return 'Alta';
+    if (valor >= 32) return 'Equilibrada';
+    return 'Leve (menor espaço)';
+  }
+
+  function atualizarEstimativaGif() {
+    const qtd = quadrosAtivosCache.length;
+    const mbps = Number(inputMbps.value);
+
+    if (!qtd || !Number.isFinite(mbps) || mbps <= 0) {
+      estimativaEl.textContent =
+        'Corte os quadros para estimar o tamanho final conforme a qualidade escolhida.';
+      return;
+    }
+
+    const delayMs = calcularDelayMsPorQuadro();
+    const duracaoSeg = Math.max(0.2, (delayMs * qtd) / 1000);
+    const bytesEst = (mbps * 1000000 * duracaoSeg) / 8;
+
+    estimativaEl.textContent =
+      `Estimativa aproximada: ${formatarTamanho(bytesEst)} a ${formatarNumeroBR(mbps, 1)} Mbps para ${qtd} quadro(s) (${formatarNumeroBR(duracaoSeg, 1)} s de loop).`;
+  }
+
+  sliderQual.addEventListener('input', () => {
+    if (bloqueioQualGif) return;
+    const valor = Number(sliderQual.value);
+    const mbps = barraParaMbpsGif(valor);
+    inputMbps.value = mbps.toFixed(1);
+    txtQualNome.textContent = nomeQualidadeGif(valor);
+    atualizarEstimativaGif();
+  });
+
+  inputMbps.addEventListener('input', () => {
+    const m = Number(inputMbps.value);
+    if (!Number.isFinite(m) || m <= 0) {
+      atualizarEstimativaGif();
+      return;
+    }
+    const ajustado = limitarGif(m, GIF_Q_MIN, GIF_Q_MAX);
+    const v = mbpsParaBarraGif(ajustado);
+
+    bloqueioQualGif = true;
+    sliderQual.value = String(Math.round(v));
+    bloqueioQualGif = false;
+
+    txtQualNome.textContent = nomeQualidadeGif(v);
+    atualizarEstimativaGif();
+  });
+
+  // Inicializa qualidade em nível alto/equilibrado
+  sliderQual.value = '68';
+  inputMbps.value = barraParaMbpsGif(68).toFixed(1);
+  txtQualNome.textContent = nomeQualidadeGif(68);
 
   function mostrarStatusGif(msg, tipo = '') {
     statusEl.textContent = msg;
@@ -3710,6 +3819,7 @@ window.addEventListener('pagehide', () => {
     const selecionados = quadrosAtivosCache;
     if (!selecionados.length) {
       tempoQuadroInfo.textContent = 'A velocidade ajusta o ritmo final da animação sem alterar os quadros cortados.';
+      atualizarEstimativaGif();
       return;
     }
 
@@ -3718,6 +3828,8 @@ window.addEventListener('pagehide', () => {
 
     tempoQuadroInfo.textContent =
       `Intervalo efetivo: ${formatarNumeroBR(delayMs / 1000, 2)} s/quadro · Duração do clipe: ${formatarNumeroBR(duracaoFinalGif, 1)} s (${selecionados.length} quadros).`;
+
+    atualizarEstimativaGif();
   }
 
   sliderVelocidade.addEventListener('input', () => {
@@ -3805,6 +3917,7 @@ window.addEventListener('pagehide', () => {
       btnGerar.disabled = true;
       previewArea.hidden = true;
       pararPreviewAnimada();
+      atualizarEstimativaGif();
       return;
     }
 
@@ -4212,7 +4325,7 @@ window.addEventListener('pagehide', () => {
     return '';
   }
 
-  async function montarVideoSilenciosoLoop(selecionados, delayMs, aoProgresso) {
+  async function montarVideoSilenciosoLoop(selecionados, delayMs, bitrateBps, aoProgresso) {
     if (!window.MediaRecorder || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
       throw new Error('Este navegador não suporta exportação de vídeo pelo canvas.');
     }
@@ -4229,14 +4342,14 @@ window.addEventListener('pagehide', () => {
     }
 
     const mime = escolherMimeLoop();
-    const opcoes = { videoBitsPerSecond: BITRATE_VIDEO_LOOP };
+    const opcoes = { videoBitsPerSecond: bitrateBps };
     if (mime) opcoes.mimeType = mime;
 
     let recorder;
     try {
       recorder = new MediaRecorder(stream, opcoes);
     } catch (_) {
-      recorder = new MediaRecorder(stream, { videoBitsPerSecond: BITRATE_VIDEO_LOOP });
+      recorder = new MediaRecorder(stream, { videoBitsPerSecond: bitrateBps });
     }
 
     recorderLoopAtual = recorder;
@@ -4273,7 +4386,6 @@ window.addEventListener('pagehide', () => {
         await new Promise(r => setTimeout(r, delayMs));
       }
 
-      // Pequeno respiro para o último quadro entrar na stream
       await new Promise(r => setTimeout(r, Math.max(40, Math.min(180, delayMs))));
     } finally {
       if (recorder.state !== 'inactive') {
@@ -4317,6 +4429,12 @@ window.addEventListener('pagehide', () => {
       return;
     }
 
+    const mbps = Number(inputMbps.value);
+    if (!Number.isFinite(mbps) || mbps < GIF_Q_MIN || mbps > GIF_Q_MAX) {
+      mostrarStatusGif(`Informe uma taxa entre ${GIF_Q_MIN} e ${GIF_Q_MAX} Mbps.`, 'erro');
+      return;
+    }
+
     gerandoVideo = true;
     cancelarGeracaoFlag = false;
     revogarDownloadsGif();
@@ -4324,6 +4442,8 @@ window.addEventListener('pagehide', () => {
 
     btnExtrair.disabled = true;
     btnGerar.disabled = true;
+    sliderQual.disabled = true;
+    inputMbps.disabled = true;
     btnGerar.classList.add('ocupado');
     spinGerar.hidden = false;
     txtBtnGerar.textContent = 'Gerando vídeo…';
@@ -4340,10 +4460,12 @@ window.addEventListener('pagehide', () => {
 
     try {
       const delayMs = calcularDelayMsPorQuadro();
+      const bitrateBps = Math.round(mbps * 1000000);
 
       const { blob, mimeType } = await montarVideoSilenciosoLoop(
         selecionados,
         delayMs,
+        bitrateBps,
         (fracao, atual, total) => {
           const pct = Math.floor(fracao * 100);
           progBar.value = fracao;
@@ -4368,7 +4490,7 @@ window.addEventListener('pagehide', () => {
       const sub = document.createElement('span');
       sub.className = 'dl-sub';
       sub.textContent =
-        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · sem áudio (${ext.toUpperCase()})`;
+        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · alvo ${formatarNumeroBR(mbps, 1)} Mbps · sem áudio (${ext.toUpperCase()})`;
 
       link.append(titulo, sub);
 
@@ -4408,6 +4530,8 @@ window.addEventListener('pagehide', () => {
       gerandoVideo = false;
       btnExtrair.disabled = !gifDur;
       btnGerar.disabled = quadrosExtraidos.filter(q => q.selected).length === 0;
+      sliderQual.disabled = false;
+      inputMbps.disabled = false;
       btnGerar.classList.remove('ocupado');
       spinGerar.hidden = true;
       txtBtnGerar.textContent = 'Gerar vídeo estilo GIF';
