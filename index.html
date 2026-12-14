@@ -1004,6 +1004,9 @@
   >Gif Video</button>
 </nav>
 
+<!-- ========================================================= -->
+<!-- FERRAMENTA 1: SPLIT VIDEO                                 -->
+<!-- ========================================================= -->
 <div id="painel-split" role="tabpanel" aria-labelledby="tabSplit">
 <main class="layout-principal">
 
@@ -1210,10 +1213,13 @@
 </main>
 </div>
 
+<!-- ========================================================= -->
+<!-- FERRAMENTA 2: GIF VIDEO (VÍDEO SILENCIOSO EM LOOP)       -->
+<!-- ========================================================= -->
 <div id="painel-gif" role="tabpanel" aria-labelledby="tabGif" hidden>
 <main class="layout-principal">
 
-  <!-- 1: VÍDEO E EXTRAÇÃO -->
+  <!-- 1: VÍDEO, CORTE DE QUADROS E PRÉVIA LOGO ABAIXO -->
   <section class="card" aria-labelledby="gif-titulo-arquivo">
     <h2 class="secao-titulo" id="gif-titulo-arquivo">
       <span class="numero">1</span>
@@ -1276,7 +1282,7 @@
       <label style="margin-top:20px">Prévia do resultado</label>
       <canvas
         id="gifPreviewCanvas"
-        aria-label="Prévia animada dos quadros cortados"
+        aria-label="Prévia fluida dos quadros cortados"
       ></canvas>
 
       <div class="acoes">
@@ -1287,7 +1293,7 @@
     </div>
   </section>
 
-  <!-- 2: MODO AUTOMÁTICO / MANUAL E SELEÇÃO DE QUADROS -->
+  <!-- 2: AUTOMÁTICO OU MANUAL E QUADROS -->
   <section class="card" aria-labelledby="gif-titulo-quadros">
     <h2 class="secao-titulo" id="gif-titulo-quadros">
       <span class="numero">2</span>
@@ -1327,11 +1333,11 @@
     <div id="gifGradeQuadros" class="grade-quadros-gif" hidden></div>
   </section>
 
-  <!-- 3: VELOCIDADE E GERAÇÃO DO GIF -->
+  <!-- 3: VELOCIDADE E EXPORTAR VÍDEO ESTILO GIF -->
   <section class="card" aria-labelledby="gif-titulo-export">
     <h2 class="secao-titulo" id="gif-titulo-export">
       <span class="numero">3</span>
-      Velocidade e exportar GIF
+      Velocidade e exportar vídeo
     </h2>
 
     <div class="linha-label">
@@ -1358,7 +1364,7 @@
 
     <button id="gifGerarBtn" class="primario" type="button" disabled>
       <span class="spinner" id="gifSpinGerar" hidden></span>
-      <span id="gifBtnGerarTxt">Gerar GIF animado</span>
+      <span id="gifBtnGerarTxt">Gerar vídeo estilo GIF</span>
     </button>
 
     <button id="gifCancelarGeracao" class="secundario" type="button" hidden>
@@ -1366,13 +1372,12 @@
     </button>
 
     <p class="nota">
-      Todo o processamento ocorre localmente no seu aparelho, sem envio para servidores.
-      A prévia acima já reflete os quadros e a velocidade escolhidos.
+      Exporta um vídeo silencioso em loop (sem perda de cores de GIF) diretamente no seu aparelho.
     </p>
 
     <div id="gifProgBox" class="progresso" hidden aria-live="polite">
       <p id="gifProgPct">0%</p>
-      <progress id="gifProg" value="0" max="1" aria-label="Progresso do GIF"></progress>
+      <progress id="gifProg" value="0" max="1" aria-label="Progresso da exportação"></progress>
       <p id="gifProgTxt"></p>
     </div>
 
@@ -1417,7 +1422,7 @@
     } else {
       cabSobre.textContent = 'Criador de animação';
       cabTitulo.textContent = 'Gif Video';
-      cabSub.textContent = 'Corte quadros em intervalos curtos, veja a prévia e gere seu GIF.';
+      cabSub.textContent = 'Corte quadros em intervalos curtos, veja a prévia e gere um vídeo em loop.';
     }
 
     window.dispatchEvent(new CustomEvent('troca-aba', { detail: { aba } }));
@@ -3575,8 +3580,8 @@ window.addEventListener('pagehide', () => {
   const statusEl = $('gifStatus');
   const saidaEl = $('gifSaida');
 
-  // Resolução otimizada para extração, prévia fluida e geração rápida no celular
-  const MAX_LADO_GIF = 384;
+  const MAX_LADO_VIDEO = 720;
+  const BITRATE_VIDEO_LOOP = 6000000;
 
   let gifUrlOrigem = null;
   let gifNomeBase = 'animacao';
@@ -3593,8 +3598,9 @@ window.addEventListener('pagehide', () => {
 
   let extraindo = false;
   let cancelarExtracaoFlag = false;
-  let gerandoGif = false;
+  let gerandoVideo = false;
   let cancelarGeracaoFlag = false;
+  let recorderLoopAtual = null;
 
   let previewRodando = true;
   let previewRafId = 0;
@@ -3662,7 +3668,7 @@ window.addEventListener('pagehide', () => {
 
     if (totalEst > 220) {
       avisoEl.textContent =
-        `${totalEst} quadros serão cortados. O processamento está otimizado para celular, mas um intervalo de 0,2 s ou 0,3 s deixa a geração ainda mais rápida.`;
+        `${totalEst} quadros serão cortados. Um intervalo de 0,2 s ou 0,3 s deixa a captura ainda mais rápida no celular.`;
       avisoEl.hidden = false;
     } else {
       avisoEl.hidden = true;
@@ -3711,7 +3717,7 @@ window.addEventListener('pagehide', () => {
     const duracaoFinalGif = (delayMs * selecionados.length) / 1000;
 
     tempoQuadroInfo.textContent =
-      `Intervalo efetivo: ${formatarNumeroBR(delayMs / 1000, 2)} s/quadro · Duração do GIF: ${formatarNumeroBR(duracaoFinalGif, 1)} s (${selecionados.length} quadros).`;
+      `Intervalo efetivo: ${formatarNumeroBR(delayMs / 1000, 2)} s/quadro · Duração do clipe: ${formatarNumeroBR(duracaoFinalGif, 1)} s (${selecionados.length} quadros).`;
   }
 
   sliderVelocidade.addEventListener('input', () => {
@@ -3803,9 +3809,9 @@ window.addEventListener('pagehide', () => {
     }
 
     contagemQuadrosEl.textContent =
-      `${selecionados} de ${total} quadro(s) selecionados para o GIF.`;
+      `${selecionados} de ${total} quadro(s) selecionados para o vídeo.`;
 
-    btnGerar.disabled = selecionados === 0 || gerandoGif || extraindo;
+    btnGerar.disabled = selecionados === 0 || gerandoVideo || extraindo;
 
     if (modoSelecao === 'manual') {
       gradeQuadros.hidden = false;
@@ -3849,8 +3855,8 @@ window.addEventListener('pagehide', () => {
 
         const selCount = quadrosAtivosCache.length;
         contagemQuadrosEl.textContent =
-          `${selCount} de ${quadrosExtraidos.length} quadro(s) selecionados para o GIF.`;
-        btnGerar.disabled = selCount === 0 || gerandoGif || extraindo;
+          `${selCount} de ${quadrosExtraidos.length} quadro(s) selecionados para o vídeo.`;
+        btnGerar.disabled = selCount === 0 || gerandoVideo || extraindo;
         atualizarInfoVelocidade();
 
         if (selCount > 0) {
@@ -3883,36 +3889,36 @@ window.addEventListener('pagehide', () => {
       }
     } else {
       descModo.textContent =
-        'Modo manual ativo: toque nos quadros abaixo para escolher exatamente quais farão parte do GIF.';
+        'Modo manual ativo: toque nos quadros abaixo para escolher exatamente quais farão parte do vídeo.';
     }
 
     atualizarInterfaceSelecao();
   }
 
   btnModoAuto.addEventListener('click', () => {
-    if (extraindo || gerandoGif) return;
+    if (extraindo || gerandoVideo) return;
     definirModo('auto');
   });
 
   btnModoManual.addEventListener('click', () => {
-    if (extraindo || gerandoGif) return;
+    if (extraindo || gerandoVideo) return;
     definirModo('manual');
   });
 
   btnSelTodos.addEventListener('click', () => {
-    if (extraindo || gerandoGif) return;
+    if (extraindo || gerandoVideo) return;
     quadrosExtraidos.forEach(q => { q.selected = true; });
     atualizarInterfaceSelecao();
   });
 
   btnDesmTodos.addEventListener('click', () => {
-    if (extraindo || gerandoGif) return;
+    if (extraindo || gerandoVideo) return;
     quadrosExtraidos.forEach(q => { q.selected = false; });
     atualizarInterfaceSelecao();
   });
 
   btnAplicarAlt.addEventListener('click', () => {
-    if (extraindo || gerandoGif) return;
+    if (extraindo || gerandoVideo) return;
     aplicarRegraAlternados();
     atualizarInterfaceSelecao();
   });
@@ -3937,7 +3943,7 @@ window.addEventListener('pagehide', () => {
       return;
     }
 
-    if (extraindo || gerandoGif) {
+    if (extraindo || gerandoVideo) {
       e.target.value = '';
       return;
     }
@@ -3987,12 +3993,12 @@ window.addEventListener('pagehide', () => {
         return;
       }
 
-      const escala = Math.min(1, MAX_LADO_GIF / Math.max(gifW, gifH));
+      const escala = Math.min(1, MAX_LADO_VIDEO / Math.max(gifW, gifH));
       gifOutW = Math.max(2, Math.round((gifW * escala) / 2) * 2);
       gifOutH = Math.max(2, Math.round((gifH * escala) / 2) * 2);
 
       infoEl.textContent =
-        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução otimizada: ${gifOutW} × ${gifOutH} px.`;
+        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução de saída: ${gifOutW} × ${gifOutH} px.`;
 
       btnExtrair.disabled = false;
       atualizarResumoExtracao();
@@ -4065,7 +4071,7 @@ window.addEventListener('pagehide', () => {
   });
 
   btnExtrair.addEventListener('click', async () => {
-    if (extraindo || gerandoGif || !gifDur) return;
+    if (extraindo || gerandoVideo || !gifDur) return;
 
     const intervalo = Number(sliderIntervalo.value);
     intervaloUsadoNaExtracao = intervalo;
@@ -4156,7 +4162,7 @@ window.addEventListener('pagehide', () => {
         );
       } else {
         mostrarStatusGif(
-          `Corte concluído: ${quadrosExtraidos.length} quadros prontos. Veja a prévia logo abaixo e clique em "Gerar GIF animado".`,
+          `Corte concluído: ${quadrosExtraidos.length} quadros prontos. Veja a prévia logo abaixo e clique em "Gerar vídeo estilo GIF".`,
           'ok'
         );
       }
@@ -4187,238 +4193,131 @@ window.addEventListener('pagehide', () => {
     }
   });
 
-  function codificarQuadroLZW(indices, minCodeSize) {
-    const clearCode = 1 << minCodeSize;
-    const eoiCode = clearCode + 1;
-    let codeSize = minCodeSize + 1;
-    let nextCode = eoiCode + 1;
-
-    const out = [];
-    let bitBuf = 0;
-    let bitCount = 0;
-
-    function writeBits(code, size) {
-      bitBuf |= (code << bitCount);
-      bitCount += size;
-      while (bitCount >= 8) {
-        out.push(bitBuf & 0xff);
-        bitBuf >>= 8;
-        bitCount -= 8;
+  function escolherMimeLoop() {
+    if (!window.MediaRecorder) return '';
+    const tipos = [
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm'
+    ];
+    if (typeof MediaRecorder.isTypeSupported === 'function') {
+      for (const t of tipos) {
+        try {
+          if (MediaRecorder.isTypeSupported(t)) return t;
+        } catch (_) {}
       }
     }
+    return '';
+  }
 
-    const TABLE_SIZE = 5003;
-    const keys = new Int32Array(TABLE_SIZE);
-    const vals = new Int16Array(TABLE_SIZE);
-
-    function resetTable() {
-      keys.fill(-1);
-      codeSize = minCodeSize + 1;
-      nextCode = eoiCode + 1;
+  async function montarVideoSilenciosoLoop(selecionados, delayMs, aoProgresso) {
+    if (!window.MediaRecorder || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+      throw new Error('Este navegador não suporta exportação de vídeo pelo canvas.');
     }
 
-    resetTable();
-    writeBits(clearCode, codeSize);
+    const canvasOut = document.createElement('canvas');
+    canvasOut.width = gifOutW;
+    canvasOut.height = gifOutH;
+    const ctxOut = canvasOut.getContext('2d', { alpha: false });
 
-    if (indices.length === 0) {
-      writeBits(eoiCode, codeSize);
-      if (bitCount > 0) out.push(bitBuf & 0xff);
-      return out;
+    const fpsAlvo = Math.max(5, Math.min(60, Math.round(1000 / delayMs)));
+    const stream = canvasOut.captureStream(fpsAlvo);
+    if (!stream.getVideoTracks().length) {
+      throw new Error('Não foi possível iniciar a faixa de vídeo.');
     }
 
-    let prefix = indices[0];
+    const mime = escolherMimeLoop();
+    const opcoes = { videoBitsPerSecond: BITRATE_VIDEO_LOOP };
+    if (mime) opcoes.mimeType = mime;
 
-    for (let i = 1; i < indices.length; i++) {
-      const k = indices[i];
-      const combined = (prefix << 8) | k;
-      let h = ((prefix << 4) ^ k) % TABLE_SIZE;
-      if (h < 0) h += TABLE_SIZE;
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, opcoes);
+    } catch (_) {
+      recorder = new MediaRecorder(stream, { videoBitsPerSecond: BITRATE_VIDEO_LOOP });
+    }
 
-      let found = -1;
-      while (keys[h] !== -1) {
-        if (keys[h] === combined) {
-          found = vals[h];
-          break;
+    recorderLoopAtual = recorder;
+    const chunks = [];
+    let erroGravacao = null;
+
+    recorder.ondataavailable = ev => {
+      if (ev.data && ev.data.size) chunks.push(ev.data);
+    };
+
+    const aguardandoFim = new Promise(resolve => {
+      recorder.onstop = () => resolve();
+      recorder.onerror = ev => {
+        erroGravacao = new Error(ev.error && ev.error.message ? ev.error.message : 'Erro no gravador de vídeo.');
+        resolve();
+      };
+    });
+
+    recorder.start(500);
+
+    try {
+      for (let i = 0; i < selecionados.length; i++) {
+        if (cancelarGeracaoFlag) {
+          throw new Error('Geração cancelada.');
         }
-        h = (h + 1) % TABLE_SIZE;
-      }
 
-      if (found !== -1) {
-        prefix = found;
-      } else {
-        writeBits(prefix, codeSize);
+        const q = selecionados[i];
+        ctxOut.drawImage(q.bitmap || q.canvas, 0, 0, gifOutW, gifOutH);
 
-        if (nextCode < 4096) {
-          keys[h] = combined;
-          vals[h] = nextCode++;
-          if (nextCode > (1 << codeSize) && codeSize < 12) {
-            codeSize++;
-          }
-        } else {
-          writeBits(clearCode, codeSize);
-          resetTable();
+        if (aoProgresso) {
+          aoProgresso((i + 1) / selecionados.length, i + 1, selecionados.length);
         }
-        prefix = k;
-      }
-    }
 
-    writeBits(prefix, codeSize);
-    writeBits(eoiCode, codeSize);
-    if (bitCount > 0) {
-      out.push(bitBuf & 0xff);
-    }
-
-    return out;
-  }
-
-  function criarPaletaGlobal256() {
-    const paleta = new Uint8Array(256 * 3);
-    let idx = 0;
-
-    for (let r = 0; r < 6; r++) {
-      for (let g = 0; g < 8; g++) {
-        for (let b = 0; b < 5; b++) {
-          paleta[idx++] = Math.round((r * 255) / 5);
-          paleta[idx++] = Math.round((g * 255) / 7);
-          paleta[idx++] = Math.round((b * 255) / 4);
-        }
-      }
-    }
-
-    for (let i = 0; i < 16; i++) {
-      const v = Math.round((i * 255) / 15);
-      paleta[idx++] = v;
-      paleta[idx++] = v;
-      paleta[idx++] = v;
-    }
-
-    return paleta;
-  }
-
-  function mapearPixelsParaPaleta(rgba, totalPixels) {
-    const indices = new Uint8Array(totalPixels);
-    for (let i = 0, p = 0; i < totalPixels; i++, p += 4) {
-      const r = rgba[p];
-      const g = rgba[p + 1];
-      const b = rgba[p + 2];
-
-      const maxC = Math.max(r, g, b);
-      const minC = Math.min(r, g, b);
-      if (maxC - minC < 10) {
-        const cinzaIdx = Math.round((r * 15) / 255);
-        indices[i] = 240 + Math.max(0, Math.min(15, cinzaIdx));
-      } else {
-        const ri = Math.round((r * 5) / 255);
-        const gi = Math.round((g * 7) / 255);
-        const bi = Math.round((b * 4) / 255);
-        indices[i] = ri * 40 + gi * 5 + bi;
-      }
-    }
-    return indices;
-  }
-
-  function escreverSubBlocos(bytes, stream) {
-    for (let i = 0; i < bytes.length; i += 255) {
-      const tam = Math.min(255, bytes.length - i);
-      stream.push(tam);
-      for (let j = 0; j < tam; j++) {
-        stream.push(bytes[i + j]);
-      }
-    }
-    stream.push(0);
-  }
-
-  async function montarGifBlob(quadrosSelecionados, delayMs, aoProgresso) {
-    const width = gifOutW;
-    const height = gifOutH;
-    const totalPixels = width * height;
-    const delayCentisegundos = Math.max(2, Math.min(65535, Math.round(delayMs / 10)));
-    const paleta = criarPaletaGlobal256();
-    const minCodeSize = 8;
-
-    const out = [];
-    // Cabeçalho GIF89a
-    out.push(0x47, 0x49, 0x46, 0x38, 0x39, 0x61);
-    // Logical Screen Descriptor
-    out.push(width & 0xff, (width >> 8) & 0xff);
-    out.push(height & 0xff, (height >> 8) & 0xff);
-    // Global Color Table Flag (1) + Color Resolution (7) + Sort (0) + Size (7 => 256 cores)
-    out.push(0xf7, 0, 0);
-    for (let i = 0; i < paleta.length; i++) {
-      out.push(paleta[i]);
-    }
-
-    // Netscape 2.0 Looping Extension (loop infinito)
-    out.push(
-      0x21, 0xff, 0x0b,
-      0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30,
-      0x03, 0x01, 0x00, 0x00, 0x00
-    );
-
-    for (let idx = 0; idx < quadrosSelecionados.length; idx++) {
-      if (cancelarGeracaoFlag) {
-        throw new Error('Geração de GIF cancelada.');
+        await new Promise(r => setTimeout(r, delayMs));
       }
 
-      const q = quadrosSelecionados[idx];
-      const ctx = q.canvas.getContext('2d');
-      const imgData = ctx.getImageData(0, 0, width, height);
-      const indices = mapearPixelsParaPaleta(imgData.data, totalPixels);
-      const lzwBytes = codificarQuadroLZW(indices, minCodeSize);
-
-      // Graphic Control Extension
-      out.push(
-        0x21, 0xf9, 0x04,
-        0x04,
-        delayCentisegundos & 0xff,
-        (delayCentisegundos >> 8) & 0xff,
-        0x00, 0x00
-      );
-
-      // Image Descriptor
-      out.push(
-        0x2c,
-        0, 0, 0, 0,
-        width & 0xff, (width >> 8) & 0xff,
-        height & 0xff, (height >> 8) & 0xff,
-        0x00
-      );
-
-      out.push(minCodeSize);
-      escreverSubBlocos(lzwBytes, out);
-
-      if (aoProgresso) {
-        aoProgresso((idx + 1) / quadrosSelecionados.length, idx + 1, quadrosSelecionados.length);
+      // Pequeno respiro para o último quadro entrar na stream
+      await new Promise(r => setTimeout(r, Math.max(40, Math.min(180, delayMs))));
+    } finally {
+      if (recorder.state !== 'inactive') {
+        try { recorder.stop(); } catch (_) {}
       }
-
-      if (idx % 6 === 0) {
-        await new Promise(r => setTimeout(r, 0));
-      }
+      await aguardandoFim;
+      stream.getVideoTracks().forEach(t => {
+        try { t.stop(); } catch (_) {}
+      });
+      recorderLoopAtual = null;
     }
 
-    // GIF Trailer
-    out.push(0x3b);
+    if (erroGravacao) throw erroGravacao;
 
-    return new Blob([new Uint8Array(out)], { type: 'image/gif' });
+    const tipoFinal = recorder.mimeType || (chunks[0] && chunks[0].type) || 'video/webm';
+    const blob = new Blob(chunks, { type: tipoFinal });
+    if (!blob.size) {
+      throw new Error('O vídeo gerado ficou vazio.');
+    }
+
+    return { blob, mimeType: tipoFinal };
   }
 
   btnCancelarGeracao.addEventListener('click', () => {
-    if (!gerandoGif) return;
+    if (!gerandoVideo) return;
     cancelarGeracaoFlag = true;
     btnCancelarGeracao.disabled = true;
     btnCancelarGeracao.textContent = 'Cancelando…';
+    if (recorderLoopAtual && recorderLoopAtual.state !== 'inactive') {
+      try { recorderLoopAtual.stop(); } catch (_) {}
+    }
   });
 
   btnGerar.addEventListener('click', async () => {
-    if (gerandoGif || extraindo) return;
+    if (gerandoVideo || extraindo) return;
 
-    const selecionados = quadrosExtraidos.filter(q => q.selected);
+    sincronizarQuadrosAtivos();
+    const selecionados = quadrosAtivosCache;
     if (!selecionados.length) {
-      mostrarStatusGif('Selecione pelo menos um quadro para gerar o GIF.', 'erro');
+      mostrarStatusGif('Selecione pelo menos um quadro para gerar o vídeo.', 'erro');
       return;
     }
 
-    gerandoGif = true;
+    gerandoVideo = true;
     cancelarGeracaoFlag = false;
     revogarDownloadsGif();
     saidaEl.replaceChildren();
@@ -4427,7 +4326,7 @@ window.addEventListener('pagehide', () => {
     btnGerar.disabled = true;
     btnGerar.classList.add('ocupado');
     spinGerar.hidden = false;
-    txtBtnGerar.textContent = 'Gerando GIF…';
+    txtBtnGerar.textContent = 'Gerando vídeo…';
 
     btnCancelarGeracao.hidden = false;
     btnCancelarGeracao.disabled = false;
@@ -4436,20 +4335,25 @@ window.addEventListener('pagehide', () => {
     progBox.hidden = false;
     progBar.value = 0;
     progPct.textContent = '0%';
-    progTxt.textContent = `Codificando ${selecionados.length} quadro(s)…`;
-    mostrarStatusGif('Montando arquivo GIF animado no seu aparelho…');
+    progTxt.textContent = `Renderizando ${selecionados.length} quadro(s) em loop…`;
+    mostrarStatusGif('Gerando vídeo silencioso em loop no seu aparelho…');
 
     try {
       const delayMs = calcularDelayMsPorQuadro();
 
-      const blob = await montarGifBlob(selecionados, delayMs, (fracao, atual, total) => {
-        const pct = Math.floor(fracao * 100);
-        progBar.value = fracao;
-        progPct.textContent = `${pct}%`;
-        progTxt.textContent = `Codificando quadro ${atual} de ${total}…`;
-      });
+      const { blob, mimeType } = await montarVideoSilenciosoLoop(
+        selecionados,
+        delayMs,
+        (fracao, atual, total) => {
+          const pct = Math.floor(fracao * 100);
+          progBar.value = fracao;
+          progPct.textContent = `${pct}%`;
+          progTxt.textContent = `Quadro ${atual} de ${total} renderizado…`;
+        }
+      );
 
-      const nomeArquivo = `${gifNomeBase}.gif`;
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const nomeArquivo = `${gifNomeBase}_loop.${ext}`;
       const url = URL.createObjectURL(blob);
       urlsGifDownloads.push(url);
 
@@ -4464,14 +4368,14 @@ window.addEventListener('pagehide', () => {
       const sub = document.createElement('span');
       sub.className = 'dl-sub';
       sub.textContent =
-        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · GIF`;
+        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · sem áudio (${ext.toUpperCase()})`;
 
       link.append(titulo, sub);
 
       link.addEventListener('click', async ev => {
         try {
           if (navigator.share && navigator.canShare && typeof File !== 'undefined') {
-            const arquivo = new File([blob], nomeArquivo, { type: 'image/gif' });
+            const arquivo = new File([blob], nomeArquivo, { type: mimeType });
             if (navigator.canShare({ files: [arquivo] })) {
               ev.preventDefault();
               try {
@@ -4490,29 +4394,32 @@ window.addEventListener('pagehide', () => {
 
       progBar.value = 1;
       progPct.textContent = '100%';
-      progTxt.textContent = `GIF pronto! ${selecionados.length} quadros (${formatarTamanho(blob.size)}).`;
-      mostrarStatusGif('GIF gerado com sucesso. Toque no botão abaixo para salvar.', 'ok');
+      progTxt.textContent = `Vídeo em loop pronto! ${selecionados.length} quadros (${formatarTamanho(blob.size)}).`;
+      mostrarStatusGif('Vídeo gerado com sucesso. Toque no botão abaixo para salvar.', 'ok');
 
     } catch (err) {
-      if (cancelarGeracaoFlag || (err && err.message === 'Geração de GIF cancelada.')) {
-        mostrarStatusGif('Geração de GIF cancelada.', 'erro');
+      if (cancelarGeracaoFlag || (err && err.message === 'Geração cancelada.')) {
+        mostrarStatusGif('Geração cancelada.', 'erro');
         progTxt.textContent = 'Operação interrompida pelo usuário.';
       } else {
-        mostrarStatusGif(`Falha ao gerar o GIF: ${err.message || 'erro desconhecido'}`, 'erro');
+        mostrarStatusGif(`Falha ao gerar o vídeo: ${err.message || 'erro desconhecido'}`, 'erro');
       }
     } finally {
-      gerandoGif = false;
+      gerandoVideo = false;
       btnExtrair.disabled = !gifDur;
       btnGerar.disabled = quadrosExtraidos.filter(q => q.selected).length === 0;
       btnGerar.classList.remove('ocupado');
       spinGerar.hidden = true;
-      txtBtnGerar.textContent = 'Gerar GIF animado';
+      txtBtnGerar.textContent = 'Gerar vídeo estilo GIF';
       btnCancelarGeracao.hidden = true;
     }
   });
 
   window.addEventListener('pagehide', () => {
     pararPreviewAnimada();
+    if (recorderLoopAtual && recorderLoopAtual.state !== 'inactive') {
+      try { recorderLoopAtual.stop(); } catch (_) {}
+    }
     revogarDownloadsGif();
     liberarQuadrosExtraidos();
     if (gifUrlOrigem) {
