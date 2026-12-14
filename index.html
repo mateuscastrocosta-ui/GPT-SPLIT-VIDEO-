@@ -1427,6 +1427,16 @@
 <script>
 'use strict';
 
+function aplicarSuavizacaoAlta(ctx) {
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in ctx) {
+    try {
+      ctx.imageSmoothingQuality = 'high';
+    } catch (_) {}
+  }
+}
+
 (function iniciarAbas() {
   const tabSplit = document.getElementById('tabSplit');
   const tabGif = document.getElementById('tabGif');
@@ -1475,18 +1485,20 @@ const status = $('status');
 const prog = $('prog');
 const saida = $('saida');
 const ectx = enq.getContext('2d');
+aplicarSuavizacaoAlta(ectx);
 
 const PAGINA = 1080;
 const Q_MIN = 8;
 const Q_MAX = 35;
 const AUDIO_BITRATE = 192000;
-const FPS_EXPORTACAO = 60;
+const FPS_EXPORTACAO_PADRAO = 60;
 const PREVIEW_MAX_LARGURA = 2160;
 const PREVIEW_MAX_ALTURA = 1800;
 
 let urlOrigem = null;
 let nomeBase = 'video';
 let W = 0, H = 0, dur = 0;
+let fpsDetectado = null;
 let marcadas = new Set();
 let ultimoN = 0;
 let bloqueioQual = false;
@@ -1735,12 +1747,17 @@ function centralizar() {
 function desenharRegiao(ctx, x, y, w, h, destW, destH) {
   const s = escalaVideo();
 
+  aplicarSuavizacaoAlta(ctx);
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, destW, destH);
 
   if (prev.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
 
   const k = destW / w;
+  const dx = Math.round((offX - x) * k);
+  const dy = Math.round((offY - y) * k);
+  const dw = Math.max(1, Math.round(W * s * k));
+  const dh = Math.max(1, Math.round(H * s * k));
 
   try {
     ctx.drawImage(
@@ -1749,12 +1766,47 @@ function desenharRegiao(ctx, x, y, w, h, destW, destH) {
       0,
       W,
       H,
-      (offX - x) * k,
-      (offY - y) * k,
-      W * s * k,
-      H * s * k
+      dx,
+      dy,
+      dw,
+      dh
     );
   } catch (err) {}
+}
+
+function detectarFpsVideo() {
+  if (Number.isFinite(fpsDetectado) && fpsDetectado > 0) {
+    return fpsDetectado;
+  }
+
+  try {
+    if (typeof prev.getVideoPlaybackQuality === 'function') {
+      const q = prev.getVideoPlaybackQuality();
+      if (
+        q &&
+        Number.isFinite(q.totalVideoFrames) &&
+        Number.isFinite(prev.currentTime) &&
+        prev.currentTime > 0.25 &&
+        q.totalVideoFrames > 2
+      ) {
+        const estimado = q.totalVideoFrames / prev.currentTime;
+        if (estimado >= 12 && estimado <= 120) {
+          fpsDetectado = Math.round(estimado);
+          return fpsDetectado;
+        }
+      }
+    }
+  } catch (_) {}
+
+  return null;
+}
+
+function obterFpsExportacao() {
+  const fps = detectarFpsVideo();
+  if (Number.isFinite(fps) && fps >= 15 && fps <= 60) {
+    return fps;
+  }
+  return FPS_EXPORTACAO_PADRAO;
 }
 
 function avisosEnquadramento() {
@@ -1827,7 +1879,7 @@ function redesenhar() {
   const escalaPreview = larguraPreview / c.w;
 
   for (let i = 0; i <= c.n; i++) {
-    const x = i * PAGINA * escalaPreview;
+    const x = Math.round(i * PAGINA * escalaPreview);
 
     ectx.beginPath();
     ectx.moveTo(x, 0);
@@ -1855,9 +1907,11 @@ function montarPaginas() {
 
     cv.width = 270;
     cv.height = Math.round(270 * c.h / PAGINA);
+    const pctx = cv.getContext('2d');
+    aplicarSuavizacaoAlta(pctx);
 
     desenharRegiao(
-      cv.getContext('2d'),
+      pctx,
       (i - 1) * PAGINA,
       0,
       PAGINA,
@@ -1921,8 +1975,9 @@ function atualizarTudo(recentralizar) {
   redesenhar();
   montarPaginas();
 
+  const fpsTexto = fpsDetectado ? ` · ~${fpsDetectado} fps` : '';
   info.textContent =
-    `Vídeo original: ${W} × ${H} px · ${formatarTempo(dur)}. Saída: ${c.n} página(s) de 1080 × ${c.h} px.`;
+    `Vídeo original: ${W} × ${H} px${fpsTexto} · ${formatarTempo(dur)}. Saída: ${c.n} página(s) de 1080 × ${c.h} px.`;
 
   const compatibilidade = verificarCompatibilidade();
 
@@ -2023,6 +2078,7 @@ $('arquivo').addEventListener('change', e => {
   revogarDownloads();
 
   taxaReferenciaReal = null;
+  fpsDetectado = null;
 
   nomeBase =
     (f.name || 'video')
@@ -2121,6 +2177,7 @@ prev.addEventListener('loadeddata', () => {
 });
 
 prev.addEventListener('seeked', () => {
+  detectarFpsVideo();
   if (W && !gravando && prev.paused) {
     redesenhar();
     montarPaginas();
@@ -2163,6 +2220,7 @@ function loopPrevia() {
   pararLoopPrevia();
 
   const desenhar = () => {
+    detectarFpsVideo();
     if (prev.paused || prev.ended || gravando) {
       pararLoopPrevia();
 
@@ -2917,6 +2975,7 @@ async function gravarPagina(
   const ctx = canvas.getContext('2d', {
     alpha: false
   });
+  aplicarSuavizacaoAlta(ctx);
 
   if (!ctx) {
     throw new Error(
@@ -2930,8 +2989,9 @@ async function gravarPagina(
     );
   }
 
+  const fpsAlvo = obterFpsExportacao();
   const videoStream =
-    canvas.captureStream(FPS_EXPORTACAO);
+    canvas.captureStream(fpsAlvo);
 
   if (!videoStream.getVideoTracks().length) {
     throw new Error(
@@ -2958,6 +3018,7 @@ async function gravarPagina(
   const desenharQuadro = () => {
     if (!desenhoAtivo) return;
 
+    detectarFpsVideo();
     desenharRegiao(
       ctx,
       xOrigem,
@@ -3105,7 +3166,7 @@ async function gravarPagina(
     let ultimoMov = performance.now();
 
     const msgNormal =
-      `Gerando a página ${indicePagina}. Mantenha esta página aberta.`;
+      `Gerando a página ${indicePagina} (${fpsAlvo} fps). Mantenha esta página aberta.`;
 
     mostrarStatus(msgNormal);
 
@@ -3605,6 +3666,7 @@ window.addEventListener('pagehide', () => {
   const previewArea = $('gifPreviewArea');
   const previewCanvas = $('gifPreviewCanvas');
   const previewCtx = previewCanvas.getContext('2d', { alpha: false });
+  aplicarSuavizacaoAlta(previewCtx);
   const btnTogglePreview = $('gifTogglePreview');
 
   const btnGerar = $('gifGerarBtn');
@@ -3730,7 +3792,6 @@ window.addEventListener('pagehide', () => {
     atualizarEstimativaGif();
   });
 
-  // Inicializa qualidade em nível alto/equilibrado
   sliderQual.value = '68';
   inputMbps.value = barraParaMbpsGif(68).toFixed(1);
   txtQualNome.textContent = nomeQualidadeGif(68);
@@ -3838,7 +3899,8 @@ window.addEventListener('pagehide', () => {
 
   function desenharQuadroNaPrevia(quadro) {
     if (!quadro || !quadro.bitmap) return;
-    previewCtx.drawImage(quadro.bitmap, 0, 0, gifOutW, gifOutH);
+    aplicarSuavizacaoAlta(previewCtx);
+    previewCtx.drawImage(quadro.bitmap, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
   }
 
   function iniciarPreviewAnimada() {
@@ -3953,7 +4015,9 @@ window.addEventListener('pagehide', () => {
       const thumb = document.createElement('canvas');
       thumb.width = q.canvas.width;
       thumb.height = q.canvas.height;
-      thumb.getContext('2d', { alpha: false }).drawImage(q.canvas, 0, 0);
+      const tctx = thumb.getContext('2d', { alpha: false });
+      aplicarSuavizacaoAlta(tctx);
+      tctx.drawImage(q.canvas, 0, 0, Math.round(thumb.width), Math.round(thumb.height));
 
       const lbl = document.createElement('label');
       const cb = document.createElement('input');
@@ -4228,17 +4292,20 @@ window.addEventListener('pagehide', () => {
       canvasTrabalho.width = gifOutW;
       canvasTrabalho.height = gifOutH;
       const ctxTrabalho = canvasTrabalho.getContext('2d', { alpha: false });
+      aplicarSuavizacaoAlta(ctxTrabalho);
 
       for (let i = 0; i < tempos.length; i++) {
         if (cancelarExtracaoFlag) break;
 
         await buscarTempoGif(tempos[i]);
-        ctxTrabalho.drawImage(videoFonte, 0, 0, gifOutW, gifOutH);
+        ctxTrabalho.drawImage(videoFonte, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
 
         const cv = document.createElement('canvas');
         cv.width = gifOutW;
         cv.height = gifOutH;
-        cv.getContext('2d', { alpha: false }).drawImage(canvasTrabalho, 0, 0);
+        const cvCtx = cv.getContext('2d', { alpha: false });
+        aplicarSuavizacaoAlta(cvCtx);
+        cvCtx.drawImage(canvasTrabalho, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
 
         let bitmap = cv;
         if (typeof createImageBitmap === 'function') {
@@ -4334,6 +4401,7 @@ window.addEventListener('pagehide', () => {
     canvasOut.width = gifOutW;
     canvasOut.height = gifOutH;
     const ctxOut = canvasOut.getContext('2d', { alpha: false });
+    aplicarSuavizacaoAlta(ctxOut);
 
     const fpsAlvo = Math.max(5, Math.min(60, Math.round(1000 / delayMs)));
     const stream = canvasOut.captureStream(fpsAlvo);
@@ -4377,7 +4445,7 @@ window.addEventListener('pagehide', () => {
         }
 
         const q = selecionados[i];
-        ctxOut.drawImage(q.bitmap || q.canvas, 0, 0, gifOutW, gifOutH);
+        ctxOut.drawImage(q.bitmap || q.canvas, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
 
         if (aoProgresso) {
           aoProgresso((i + 1) / selecionados.length, i + 1, selecionados.length);
