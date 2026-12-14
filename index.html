@@ -1408,7 +1408,7 @@
 
     <div class="linha-label" style="margin-top:17px">
       <label for="gifQual">Qualidade do vídeo</label>
-      <span class="valor" id="gifQualNome">Alta</span>
+      <span class="valor" id="gifQualNome">Máxima</span>
     </div>
 
     <input
@@ -1416,7 +1416,7 @@
       id="gifQual"
       min="0"
       max="100"
-      value="68"
+      value="80"
       step="1"
     >
 
@@ -1431,9 +1431,9 @@
       type="number"
       id="gifMbps"
       min="2"
-      max="25"
+      max="50"
       step="0.5"
-      value="10.0"
+      value="26.2"
       inputmode="decimal"
     >
 
@@ -1449,7 +1449,7 @@
     </button>
 
     <p class="nota">
-      Exporta um vídeo silencioso em loop (sem perda de cores de GIF) diretamente no seu aparelho.
+      Exporta um vídeo silencioso em loop na resolução original (sem perda de cores de GIF) diretamente no seu aparelho.
     </p>
 
     <div id="gifProgBox" class="progresso" hidden aria-live="polite">
@@ -3786,7 +3786,8 @@ window.addEventListener('pagehide', () => {
   const saidaEl = $('gifSaida');
 
   const GIF_Q_MIN = 2;
-  const GIF_Q_MAX = 25;
+  const GIF_Q_MAX = 50;
+  const QUAL_PADRAO_INICIAL = 80;
 
   let gifUrlOrigem = null;
   let gifNomeBase = 'animacao';
@@ -3900,9 +3901,9 @@ window.addEventListener('pagehide', () => {
     atualizarEstimativaGif();
   });
 
-  sliderQual.value = '68';
-  inputMbps.value = barraParaMbpsGif(68).toFixed(1);
-  txtQualNome.textContent = nomeQualidadeGif(68);
+  sliderQual.value = String(QUAL_PADRAO_INICIAL);
+  inputMbps.value = barraParaMbpsGif(QUAL_PADRAO_INICIAL).toFixed(1);
+  txtQualNome.textContent = nomeQualidadeGif(QUAL_PADRAO_INICIAL);
 
   function mostrarStatusGif(msg, tipo = '') {
     statusEl.textContent = msg;
@@ -4506,6 +4507,43 @@ window.addEventListener('pagehide', () => {
     return '';
   }
 
+  function criarRecorderLoopComFallback(stream, mime, bitrateDesejadoBps) {
+    const candidatosBitrate = [
+      bitrateDesejadoBps,
+      Math.round(bitrateDesejadoBps * 0.75),
+      Math.round(bitrateDesejadoBps * 0.5),
+      25000000,
+      15000000,
+      10000000
+    ].filter((v, idx, arr) => Number.isFinite(v) && v > 0 && arr.indexOf(v) === idx);
+
+    let ultimoErro = null;
+
+    for (const bps of candidatosBitrate) {
+      const opcoes = { videoBitsPerSecond: bps };
+      if (mime) opcoes.mimeType = mime;
+
+      try {
+        const rec = new MediaRecorder(stream, opcoes);
+        return { recorder: rec, bitrateAplicadoBps: bps };
+      } catch (err1) {
+        ultimoErro = err1;
+        try {
+          const recSemMime = new MediaRecorder(stream, { videoBitsPerSecond: bps });
+          return { recorder: recSemMime, bitrateAplicadoBps: bps };
+        } catch (err2) {
+          ultimoErro = err2;
+        }
+      }
+    }
+
+    throw new Error(
+      ultimoErro && ultimoErro.message
+        ? ultimoErro.message
+        : 'Não foi possível iniciar o gravador com a taxa de bits solicitada.'
+    );
+  }
+
   async function montarVideoSilenciosoLoop(selecionados, delayMs, bitrateBps, aoProgresso) {
     if (!window.MediaRecorder || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
       throw new Error('Este navegador não suporta exportação de vídeo pelo canvas.');
@@ -4524,15 +4562,7 @@ window.addEventListener('pagehide', () => {
     }
 
     const mime = escolherMimeLoop();
-    const opcoes = { videoBitsPerSecond: bitrateBps };
-    if (mime) opcoes.mimeType = mime;
-
-    let recorder;
-    try {
-      recorder = new MediaRecorder(stream, opcoes);
-    } catch (_) {
-      recorder = new MediaRecorder(stream, { videoBitsPerSecond: bitrateBps });
-    }
+    const { recorder, bitrateAplicadoBps } = criarRecorderLoopComFallback(stream, mime, bitrateBps);
 
     recorderLoopAtual = recorder;
     const chunks = [];
@@ -4588,7 +4618,7 @@ window.addEventListener('pagehide', () => {
       throw new Error('O vídeo gerado ficou vazio.');
     }
 
-    return { blob, mimeType: tipoFinal };
+    return { blob, mimeType: tipoFinal, bitrateAplicadoBps };
   }
 
   btnCancelarGeracao.addEventListener('click', () => {
@@ -4638,13 +4668,13 @@ window.addEventListener('pagehide', () => {
     progBar.value = 0;
     progPct.textContent = '0%';
     progTxt.textContent = `Renderizando ${selecionados.length} quadro(s) em loop…`;
-    mostrarStatusGif('Gerando vídeo silencioso em loop no seu aparelho…');
+    mostrarStatusGif('Gerando vídeo silencioso em loop na qualidade máxima suportada…');
 
     try {
       const delayMs = calcularDelayMsPorQuadro();
       const bitrateBps = Math.round(mbps * 1000000);
 
-      const { blob, mimeType } = await montarVideoSilenciosoLoop(
+      const { blob, mimeType, bitrateAplicadoBps } = await montarVideoSilenciosoLoop(
         selecionados,
         delayMs,
         bitrateBps,
@@ -4671,8 +4701,14 @@ window.addEventListener('pagehide', () => {
 
       const sub = document.createElement('span');
       sub.className = 'dl-sub';
+      const mbpsAplicado = bitrateAplicadoBps / 1000000;
+      const notaAjuste =
+        Math.abs(mbpsAplicado - mbps) >= 0.2
+          ? ` · ajustado pelo aparelho para ${formatarNumeroBR(mbpsAplicado, 1)} Mbps`
+          : ` · alvo ${formatarNumeroBR(mbps, 1)} Mbps`;
+
       sub.textContent =
-        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · alvo ${formatarNumeroBR(mbps, 1)} Mbps · sem áudio (${ext.toUpperCase()})`;
+        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)}${notaAjuste} · sem áudio (${ext.toUpperCase()})`;
 
       link.append(titulo, sub);
 
