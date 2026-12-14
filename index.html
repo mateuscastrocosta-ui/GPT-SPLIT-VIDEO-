@@ -1408,7 +1408,7 @@
 
     <div class="linha-label" style="margin-top:17px">
       <label for="gifQual">Qualidade do vídeo</label>
-      <span class="valor" id="gifQualNome">Máxima</span>
+      <span class="valor" id="gifQualNome">Alta</span>
     </div>
 
     <input
@@ -1416,7 +1416,7 @@
       id="gifQual"
       min="0"
       max="100"
-      value="80"
+      value="68"
       step="1"
     >
 
@@ -1431,9 +1431,9 @@
       type="number"
       id="gifMbps"
       min="2"
-      max="50"
+      max="25"
       step="0.5"
-      value="26.2"
+      value="10.0"
       inputmode="decimal"
     >
 
@@ -1449,7 +1449,7 @@
     </button>
 
     <p class="nota">
-      Exporta um vídeo silencioso em loop na resolução original (sem perda de cores de GIF) diretamente no seu aparelho.
+      Exporta um vídeo silencioso em loop (sem perda de cores de GIF) diretamente no seu aparelho.
     </p>
 
     <div id="gifProgBox" class="progresso" hidden aria-live="polite">
@@ -3785,9 +3785,9 @@ window.addEventListener('pagehide', () => {
   const statusEl = $('gifStatus');
   const saidaEl = $('gifSaida');
 
+  const MAX_LADO_VIDEO = 720;
   const GIF_Q_MIN = 2;
-  const GIF_Q_MAX = 50;
-  const QUAL_PADRAO_INICIAL = 80;
+  const GIF_Q_MAX = 25;
 
   let gifUrlOrigem = null;
   let gifNomeBase = 'animacao';
@@ -3815,10 +3815,6 @@ window.addEventListener('pagehide', () => {
   let previewUltimoTempoMs = 0;
   let urlsGifDownloads = [];
   let tokenCarregamentoGif = 0;
-
-  function parGif(x) {
-    return Math.max(2, Math.floor(x / 2) * 2);
-  }
 
   function formatarNumeroBR(num, casas = 1) {
     return num.toFixed(casas).replace('.', ',');
@@ -3901,9 +3897,9 @@ window.addEventListener('pagehide', () => {
     atualizarEstimativaGif();
   });
 
-  sliderQual.value = String(QUAL_PADRAO_INICIAL);
-  inputMbps.value = barraParaMbpsGif(QUAL_PADRAO_INICIAL).toFixed(1);
-  txtQualNome.textContent = nomeQualidadeGif(QUAL_PADRAO_INICIAL);
+  sliderQual.value = '68';
+  inputMbps.value = barraParaMbpsGif(68).toFixed(1);
+  txtQualNome.textContent = nomeQualidadeGif(68);
 
   function mostrarStatusGif(msg, tipo = '') {
     statusEl.textContent = msg;
@@ -3947,7 +3943,7 @@ window.addEventListener('pagehide', () => {
 
     if (totalEst > 220) {
       avisoEl.textContent =
-        `${totalEst} quadros serão cortados na resolução original (${gifOutW} × ${gifOutH} px). Em vídeos longos ou de alta resolução, um intervalo de 0,2 s ou 0,3 s reduz o uso de memória.`;
+        `${totalEst} quadros serão cortados. Um intervalo de 0,2 s ou 0,3 s deixa a captura ainda mais rápida no celular.`;
       avisoEl.hidden = false;
     } else {
       avisoEl.hidden = true;
@@ -4009,7 +4005,7 @@ window.addEventListener('pagehide', () => {
   function desenharQuadroNaPrevia(quadro) {
     if (!quadro || !quadro.bitmap) return;
     aplicarSuavizacaoAlta(previewCtx);
-    previewCtx.drawImage(quadro.bitmap, 0, 0, gifOutW, gifOutH);
+    previewCtx.drawImage(quadro.bitmap, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
   }
 
   function iniciarPreviewAnimada() {
@@ -4126,7 +4122,7 @@ window.addEventListener('pagehide', () => {
       thumb.height = q.canvas.height;
       const tctx = thumb.getContext('2d', { alpha: false });
       aplicarSuavizacaoAlta(tctx);
-      tctx.drawImage(q.canvas, 0, 0, thumb.width, thumb.height);
+      tctx.drawImage(q.canvas, 0, 0, Math.round(thumb.width), Math.round(thumb.height));
 
       const lbl = document.createElement('label');
       const cb = document.createElement('input');
@@ -4258,8 +4254,6 @@ window.addEventListener('pagehide', () => {
     gifW = 0;
     gifH = 0;
     gifDur = 0;
-    gifOutW = 0;
-    gifOutH = 0;
     btnExtrair.disabled = true;
     infoEl.textContent = 'Lendo informações do vídeo…';
 
@@ -4281,16 +4275,12 @@ window.addEventListener('pagehide', () => {
         return;
       }
 
-      gifOutW = parGif(gifW);
-      gifOutH = parGif(gifH);
-
-      const notaPar =
-        gifOutW !== gifW || gifOutH !== gifH
-          ? ` (ajustado para dimensões pares: ${gifOutW} × ${gifOutH} px)`
-          : '';
+      const escala = Math.min(1, MAX_LADO_VIDEO / Math.max(gifW, gifH));
+      gifOutW = Math.max(2, Math.round((gifW * escala) / 2) * 2);
+      gifOutH = Math.max(2, Math.round((gifH * escala) / 2) * 2);
 
       infoEl.textContent =
-        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução de saída: ${gifOutW} × ${gifOutH} px${notaPar}.`;
+        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução de saída: ${gifOutW} × ${gifOutH} px.`;
 
       btnExtrair.disabled = false;
       atualizarResumoExtracao();
@@ -4413,14 +4403,14 @@ window.addEventListener('pagehide', () => {
         if (cancelarExtracaoFlag) break;
 
         await buscarTempoGif(tempos[i]);
-        ctxTrabalho.drawImage(videoFonte, 0, 0, gifW, gifH, 0, 0, gifOutW, gifOutH);
+        ctxTrabalho.drawImage(videoFonte, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
 
         const cv = document.createElement('canvas');
         cv.width = gifOutW;
         cv.height = gifOutH;
         const cvCtx = cv.getContext('2d', { alpha: false });
         aplicarSuavizacaoAlta(cvCtx);
-        cvCtx.drawImage(canvasTrabalho, 0, 0, gifOutW, gifOutH);
+        cvCtx.drawImage(canvasTrabalho, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
 
         let bitmap = cv;
         if (typeof createImageBitmap === 'function') {
@@ -4457,7 +4447,7 @@ window.addEventListener('pagehide', () => {
         );
       } else {
         mostrarStatusGif(
-          `Corte concluído: ${quadrosExtraidos.length} quadros prontos em ${gifOutW} × ${gifOutH} px. Veja a prévia logo abaixo e clique em "Gerar vídeo estilo GIF".`,
+          `Corte concluído: ${quadrosExtraidos.length} quadros prontos. Veja a prévia logo abaixo e clique em "Gerar vídeo estilo GIF".`,
           'ok'
         );
       }
@@ -4507,43 +4497,6 @@ window.addEventListener('pagehide', () => {
     return '';
   }
 
-  function criarRecorderLoopComFallback(stream, mime, bitrateDesejadoBps) {
-    const candidatosBitrate = [
-      bitrateDesejadoBps,
-      Math.round(bitrateDesejadoBps * 0.75),
-      Math.round(bitrateDesejadoBps * 0.5),
-      25000000,
-      15000000,
-      10000000
-    ].filter((v, idx, arr) => Number.isFinite(v) && v > 0 && arr.indexOf(v) === idx);
-
-    let ultimoErro = null;
-
-    for (const bps of candidatosBitrate) {
-      const opcoes = { videoBitsPerSecond: bps };
-      if (mime) opcoes.mimeType = mime;
-
-      try {
-        const rec = new MediaRecorder(stream, opcoes);
-        return { recorder: rec, bitrateAplicadoBps: bps };
-      } catch (err1) {
-        ultimoErro = err1;
-        try {
-          const recSemMime = new MediaRecorder(stream, { videoBitsPerSecond: bps });
-          return { recorder: recSemMime, bitrateAplicadoBps: bps };
-        } catch (err2) {
-          ultimoErro = err2;
-        }
-      }
-    }
-
-    throw new Error(
-      ultimoErro && ultimoErro.message
-        ? ultimoErro.message
-        : 'Não foi possível iniciar o gravador com a taxa de bits solicitada.'
-    );
-  }
-
   async function montarVideoSilenciosoLoop(selecionados, delayMs, bitrateBps, aoProgresso) {
     if (!window.MediaRecorder || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
       throw new Error('Este navegador não suporta exportação de vídeo pelo canvas.');
@@ -4562,7 +4515,15 @@ window.addEventListener('pagehide', () => {
     }
 
     const mime = escolherMimeLoop();
-    const { recorder, bitrateAplicadoBps } = criarRecorderLoopComFallback(stream, mime, bitrateBps);
+    const opcoes = { videoBitsPerSecond: bitrateBps };
+    if (mime) opcoes.mimeType = mime;
+
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, opcoes);
+    } catch (_) {
+      recorder = new MediaRecorder(stream, { videoBitsPerSecond: bitrateBps });
+    }
 
     recorderLoopAtual = recorder;
     const chunks = [];
@@ -4589,7 +4550,7 @@ window.addEventListener('pagehide', () => {
         }
 
         const q = selecionados[i];
-        ctxOut.drawImage(q.bitmap || q.canvas, 0, 0, gifOutW, gifOutH);
+        ctxOut.drawImage(q.bitmap || q.canvas, 0, 0, Math.round(gifOutW), Math.round(gifOutH));
 
         if (aoProgresso) {
           aoProgresso((i + 1) / selecionados.length, i + 1, selecionados.length);
@@ -4618,7 +4579,7 @@ window.addEventListener('pagehide', () => {
       throw new Error('O vídeo gerado ficou vazio.');
     }
 
-    return { blob, mimeType: tipoFinal, bitrateAplicadoBps };
+    return { blob, mimeType: tipoFinal };
   }
 
   btnCancelarGeracao.addEventListener('click', () => {
@@ -4668,13 +4629,13 @@ window.addEventListener('pagehide', () => {
     progBar.value = 0;
     progPct.textContent = '0%';
     progTxt.textContent = `Renderizando ${selecionados.length} quadro(s) em loop…`;
-    mostrarStatusGif('Gerando vídeo silencioso em loop na qualidade máxima suportada…');
+    mostrarStatusGif('Gerando vídeo silencioso em loop no seu aparelho…');
 
     try {
       const delayMs = calcularDelayMsPorQuadro();
       const bitrateBps = Math.round(mbps * 1000000);
 
-      const { blob, mimeType, bitrateAplicadoBps } = await montarVideoSilenciosoLoop(
+      const { blob, mimeType } = await montarVideoSilenciosoLoop(
         selecionados,
         delayMs,
         bitrateBps,
@@ -4701,14 +4662,8 @@ window.addEventListener('pagehide', () => {
 
       const sub = document.createElement('span');
       sub.className = 'dl-sub';
-      const mbpsAplicado = bitrateAplicadoBps / 1000000;
-      const notaAjuste =
-        Math.abs(mbpsAplicado - mbps) >= 0.2
-          ? ` · ajustado pelo aparelho para ${formatarNumeroBR(mbpsAplicado, 1)} Mbps`
-          : ` · alvo ${formatarNumeroBR(mbps, 1)} Mbps`;
-
       sub.textContent =
-        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)}${notaAjuste} · sem áudio (${ext.toUpperCase()})`;
+        `${gifOutW} × ${gifOutH} px · ${selecionados.length} quadros · ${formatarTamanho(blob.size)} · alvo ${formatarNumeroBR(mbps, 1)} Mbps · sem áudio (${ext.toUpperCase()})`;
 
       link.append(titulo, sub);
 
