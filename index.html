@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101722">
+<title>Split Video — Editor de carrossel</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #0e141d;
+    --superficie: #151e2a;
+    --superficie2: #1b2634;
+    --borda: #2a3747;
+    --texto: #f1f5f9;
+    --texto2: #a4b0bf;
+    --campo: #101925;
+    --azul: #3988f7;
+    --azul-hover: #2675df;
+    --verde: #27b36a;
+    --amarelo: #f3c969;
+    --perigo: #ff7373;
+    --sombra: 0 8px 24px rgba(0,0,0,.18);
+  }
+  html[data-tema="claro"] {
+    color-scheme: light;
+    --fundo: #f3f5f8;
+    --superficie: #ffffff;
+    --superficie2: #f7f9fc;
+    --borda: #dce2e9;
+    --texto: #1e2937;
+    --texto2: #687586;
+    --campo: #f4f6f9;
+    --azul: #1769d2;
+    --azul-hover: #0e58b8;
+    --verde: #18894f;
+    --amarelo: #946200;
+    --perigo: #c43b3b;
+    --sombra: 0 6px 20px rgba(30,45,65,.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--fundo); }
+  body {
+    margin: 0 auto;
+    max-width: 820px;
+    min-height: 100vh;
+    padding: max(22px, env(safe-area-inset-top)) 17px max(42px, env(safe-area-inset-bottom));
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; }
+  .topo { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin:4px 0 22px; padding:0 1px 17px; border-bottom:1px solid var(--borda); }
+  .marca h1 { letter-spacing:-.055em; }
+  .card { transition:border-color .18s ease, box-shadow .18s ease; }
+  .card:focus-within { border-color:color-mix(in srgb, var(--azul) 36%, var(--borda)); }
+  .secao-titulo { letter-spacing:-.015em; }
+  button { touch-action:manipulation; }
+  .secundario:hover:not(:disabled) { border-color:color-mix(in srgb, var(--azul) 55%, var(--borda)); }
+  .primario { letter-spacing:.005em; }
+  .grade-paginas { align-items:flex-start; }
+  .pag { transition:border-color .15s ease, background .15s ease; }
+  .pag.sel { background:color-mix(in srgb, var(--verde) 5%, var(--superficie2)); }
+  #compatibilidade { margin:10px 0 0; }
+  #compatibilidade.erro { color:var(--perigo); }
+  #compatibilidade.ok { color:var(--verde); }
+  .saida { scroll-margin-top:16px; }
+  a.dl { overflow-wrap:anywhere; }
+  button:disabled { cursor:not-allowed; }
+
+  .marca { min-width:0; }
+  .sobretitulo { margin:0 0 5px; color:var(--texto2); font-size:.72rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+  h1 { margin:0; font-size:clamp(1.8rem, 7vw, 2.35rem); line-height:1.05; letter-spacing:-.045em; font-weight:760; }
+  .sub { margin:8px 0 0; color:var(--texto2); font-size:.96rem; line-height:1.45; }
+  #tema { width:44px; height:44px; flex:none; margin:0; padding:0; display:grid; place-items:center; border:1px solid var(--borda); border-radius:13px; background:var(--superficie); color:var(--texto); box-shadow:var(--sombra); cursor:pointer; }
+  .card { margin:13px 0; padding:19px; background:var(--superficie); border:1px solid var(--borda); border-radius:17px; box-shadow:var(--sombra); }
+  .secao-titulo { display:flex; align-items:center; gap:10px; margin:0 0 13px; font-size:1rem; font-weight:730; }
+  .numero { width:27px; height:27px; display:grid; place-items:center; flex:none; border-radius:8px; background:var(--superficie2); color:var(--azul); font-size:.83rem; font-weight:800; }
+  label { display:block; margin:14px 0 7px; font-weight:650; font-size:.93rem; }
+  label:first-child { margin-top:0; }
+  .ajuda, #info, #status, #aviso, #avisoAudio, #estimativa, #dica, .nota { color:var(--texto2); font-size:.88rem; line-height:1.5; }
+  #info { margin:9px 0 0; overflow-wrap:anywhere; }
+  .nota { margin:13px 0 0; }
+  select, input[type=number], input[type=file] {
+    width:100%; min-height:46px; padding:11px 13px; color:var(--texto); background:var(--campo);
+    border:1px solid var(--borda); border-radius:11px; outline:none;
+  }
+  select:focus, input[type=number]:focus, input[type=file]:focus-visible, button:focus-visible, a:focus-visible {
+    border-color:var(--azul); outline:3px solid color-mix(in srgb, var(--azul) 28%, transparent); outline-offset:1px;
+  }
+  input[type=file] { padding:7px; }
+  input[type=file]::file-selector-button { margin-right:10px; padding:8px 12px; border:0; border-radius:8px; background:var(--superficie2); color:var(--texto); font-weight:650; cursor:pointer; }
+  input[type=range] { width:100%; height:28px; accent-color:var(--azul); cursor:pointer; }
+  .linha-label { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .valor { color:var(--azul); font-weight:750; font-variant-numeric:tabular-nums; }
+  .acoes { display:flex; flex-wrap:wrap; gap:8px; }
+  button { border:0; cursor:pointer; }
+  .primario { width:100%; min-height:49px; padding:13px 17px; margin-top:14px; border-radius:11px; color:white; background:var(--azul); font-weight:740; box-shadow:0 4px 12px rgba(35,112,220,.20); transition:background .15s ease, transform .12s ease; }
+  .primario:hover:not(:disabled) { background:var(--azul-hover); }
+  .primario:active:not(:disabled) { transform:scale(.985); }
+  .primario:disabled { color:var(--texto2); background:var(--superficie2); box-shadow:none; cursor:not-allowed; }
+  .primario.ocupado:disabled { color:#fff; background:var(--azul); opacity:.92; }
+  .secundario { width:auto; min-height:38px; margin:8px 0 0; padding:8px 13px; border:1px solid var(--borda); border-radius:9px; background:var(--superficie2); color:var(--texto); font-size:.88rem; font-weight:650; }
+  .secundario:active { transform:scale(.98); }
+  .secundario:disabled { opacity:.5; cursor:not-allowed; }
+  #enquadro { display:block; width:100%; max-height:70vh; margin-top:12px; border:1px solid var(--borda); border-radius:12px; background:#000; object-fit:contain; touch-action:none; cursor:grab; }
+  #dica { margin:9px 0 0; }
+  .grade-paginas { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .pag { width:calc(20% - 8px); min-width:112px; padding:8px; border:1px solid var(--borda); border-radius:12px; background:var(--superficie2); text-align:center; }
+  .pag.sel { border-color:var(--verde); }
+  .pag canvas { display:block; width:100%; height:auto; margin-bottom:8px; border-radius:7px; background:#000; }
+  .pag label { display:flex; align-items:center; justify-content:center; gap:6px; margin:0; font-size:.81rem; font-weight:600; cursor:pointer; }
+  .pag input { accent-color:var(--verde); }
+  .aviso { margin:9px 0 0; padding:10px 12px; border:1px solid var(--borda); border-radius:10px; background:var(--superficie2); }
+  #aviso { color:var(--amarelo); }
+  #avisoAudio { color:var(--amarelo); }
+  .rotulos { display:flex; justify-content:space-between; gap:12px; color:var(--texto2); font-size:.78rem; }
+  #estimativa { margin:9px 0 0; }
+  .progresso { margin-top:15px; padding:14px; border:1px solid var(--borda); border-radius:12px; background:var(--superficie2); }
+  #progPct { margin:0 0 8px; color:var(--azul); font-size:2rem; line-height:1; font-weight:800; font-variant-numeric:tabular-nums; }
+  #progBox progress { display:block; width:100%; height:11px; border:0; border-radius:20px; overflow:hidden; appearance:none; -webkit-appearance:none; background:var(--borda); }
+  #progBox progress::-webkit-progress-bar { background:var(--borda); border-radius:20px; }
+  #progBox progress::-webkit-progress-value { background:var(--azul); border-radius:20px; }
+  #progBox progress::-moz-progress-bar { background:var(--azul); border-radius:20px; }
+  #progTxt { margin:9px 0 0; color:var(--texto2); font-size:.88rem; line-height:1.45; }
+  #status { margin:10px 0 0; }
+  .status-erro { color:var(--perigo) !important; }
+  .status-ok { color:var(--verde) !important; }
+  .saida { display:grid; gap:9px; margin-top:12px; }
+  a.dl { display:block; width:100%; padding:13px 15px; border:1px solid color-mix(in srgb, var(--verde) 55%, var(--borda)); border-radius:10px; background:var(--superficie2); color:var(--texto); text-align:left; text-decoration:none; font-weight:680; line-height:1.4; transition:border-color .15s ease, background .15s ease; }
+  a.dl:hover { border-color:var(--verde); background:color-mix(in srgb, var(--verde) 8%, var(--superficie2)); }
+  a.dl:active { transform:scale(.99); }
+  .dl-sub { display:block; margin-top:3px; color:var(--texto2); font-size:.8rem; font-weight:450; }
+  .spinner { display:inline-block; width:15px; height:15px; margin-right:8px; border:2px solid rgba(255,255,255,.85); border-top-color:transparent; border-radius:50%; animation:gira .8s linear infinite; vertical-align:-3px; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  [hidden] { display:none !important; }
+  @media (max-width:560px) {
+    body { padding-right:13px; padding-left:13px; }
+    .card { padding:15px; border-radius:14px; }
+    .pag { width:calc(33.333% - 7px); min-width:0; }
+    #enquadro { max-height:60vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <p class="sobretitulo">Editor de carrossel</p>
+    <h1>Split Video</h1>
+    <p class="sub">Divida um vídeo em páginas prontas para publicar.</p>
+  </div>
+  <button id="tema" type="button" aria-label="Alternar tema claro ou escuro" title="Alternar tema">☀️</button>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="titulo-arquivo">
+    <h2 class="secao-titulo" id="titulo-arquivo"><span class="numero">1</span> Escolha o vídeo</h2>
+    <input type="file" id="arquivo" accept="video/*" aria-describedby="info">
+    <p id="info" aria-live="polite"></p>
+    <p id="avisoAudio" class="aviso" hidden aria-live="polite"></p>
+    <video id="prev" muted playsinline webkit-playsinline preload="metadata" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10000px;top:0"></video>
+    <canvas id="enquadro" hidden aria-label="Prévia do enquadramento. Arraste o vídeo para ajustar a posição."></canvas>
+    <p id="dica" hidden>Arraste a imagem para ajustar o enquadramento. As linhas amarelas mostram onde cada página será dividida; as áreas sem vídeo ficam pretas.</p>
+    <div class="acoes">
+      <button class="secundario" id="play" type="button" hidden>Tocar prévia</button>
+      <button class="secundario" id="centro" type="button" hidden>Centralizar</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="titulo-config">
+    <h2 class="secao-titulo" id="titulo-config"><span class="numero">2</span> Enquadramento e páginas</h2>
+    <div class="linha-label"><label for="n">Quantidade de páginas</label><span class="valor" id="nTxt">3</span></div>
+    <input type="range" id="n" min="1" max="10" value="3" step="1">
+    <label for="modo">Formato de cada página (largura de 1080 px)</label>
+    <select id="modo">
+      <option value="3:4">3:4 — 1080 × 1440</option>
+      <option value="1:1">1:1 — 1080 × 1080</option>
+      <option value="4:5">4:5 — 1080 × 1350</option>
+      <option value="9:16">9:16 — 1080 × 1920</option>
+      <option value="16:9">16:9 — 1080 × 608</option>
+    </select>
+    <p id="aviso" class="aviso" hidden></p>
+    <div class="linha-label"><label for="zoom">Zoom do vídeo</label><span class="valor" id="zoomTxt">Ajustado</span></div>
+    <input type="range" id="zoom" min="100" max="300" value="100" step="1">
+    <label>Selecione as páginas que deseja gerar</label>
+    <div class="acoes">
+      <button class="secundario" id="todas" type="button">Selecionar todas</button>
+      <button class="secundario" id="nenhuma" type="button">Limpar seleção</button>
+    </div>
+    <div class="grade-paginas" id="paginas"></div>
+  </section>
+
+  <section class="card" aria-labelledby="titulo-export">
+    <h2 class="secao-titulo" id="titulo-export"><span class="numero">3</span> Qualidade e exportação</h2>
+    <div class="linha-label"><label for="qual">Qualidade do vídeo</label><span class="valor" id="qualNome">Recomendada</span></div>
+    <input type="range" id="qual" min="0" max="100" value="48" step="1">
+    <div class="rotulos"><span>Arquivo menor</span><span>Mais qualidade</span></div>
+    <label for="mbps">Ou informe a taxa de bits (Mbps)</label>
+    <input type="number" id="mbps" min="8" max="35" step="0.5" inputmode="decimal">
+    <p id="compatibilidade" class="nota" aria-live="polite">A compatibilidade de exportação será verificada ao carregar um vídeo.</p>
+    <p id="estimativa" aria-live="polite"></p>
+    <button id="go" class="primario" type="button" disabled><span class="spinner" id="spin" hidden></span><span id="btnTxt">Gerar vídeos</span></button>
+    <button id="cancelar" class="secundario" type="button" hidden disabled>Cancelar processamento</button>
+    <p class="nota">O processamento acontece no seu aparelho, sem enviar o vídeo para um servidor. Mantenha esta página aberta e, de preferência, em primeiro plano. O navegador pode limitar tarefas em segundo plano.</p>
+    <p class="nota">A estimativa é aproximada. O tamanho final depende do conteúdo do vídeo, do codec e do navegador; ao terminar, mostramos o tamanho e a taxa efetivos de cada arquivo.</p>
+    <div id="progBox" class="progresso" hidden aria-live="polite">
+      <p id="progPct">0%</p>
+      <progress id="prog" value="0" max="1" aria-label="Progresso da exportação"></progress>
+      <p id="progTxt"></p>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="saida" class="saida"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const prev = $('prev');
+const enq = $('enquadro');
+const go = $('go');
+const info = $('info');
+const status = $('status');
+const prog = $('prog');
+const saida = $('saida');
+const ectx = enq.getContext('2d');
+const PAGINA = 1080;
+const Q_MIN = 8;
+const Q_MAX = 35;
+const AUDIO_BITRATE = 192000;
+const FPS_EXPORTACAO = 60;
+const PREVIEW_MAX_LARGURA = 2160;
+const PREVIEW_MAX_ALTURA = 1800;
+
+let urlOrigem = null;
+let nomeBase = 'video';
+let W = 0, H = 0, dur = 0;
+let marcadas = new Set();
+let ultimoN = 0;
+let bloqueioQual = false;
+let gravando = false;
+let cancelarSolicitado = false;
+let offX = 0, offY = 0;
+let travaTela = null;
+let inicioGeral = 0;
+let fila = [];
+let recorderAtual = null;
+let resolverGravacaoAtual = null;
+let urlsDownloads = [];
+let audioContexto = null;
+let audioSourceNode = null;
+let audioMonitor = null;
+let audioResumePromise = null;
+let taxaReferenciaReal = null;
+let identificadorCarregamento = 0;
+let rafPreview = 0;
+let pointerAtivo = false;
+let ultimoPonto = null;
+
+// Tema: preferência manual armazenada no próprio navegador.
+(function iniciarTema() {
+  const raiz = document.documentElement;
+  const botao = $('tema');
+  function aplicar(tema) {
+    raiz.setAttribute('data-tema', tema);
+    botao.textContent = tema === 'escuro' ? '☀️' : '🌙';
+    botao.setAttribute('aria-label', tema === 'escuro' ? 'Ativar tema claro' : 'Ativar tema escuro');
+  }
+  let salvo = null;
+  try { salvo = localStorage.getItem('split-tema-v5'); } catch (_) {}
+  aplicar(salvo === 'claro' ? 'claro' : 'escuro');
+  botao.addEventListener('click', () => {
+    const novo = raiz.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
+    aplicar(novo);
+    try { localStorage.setItem('split-tema-v5', novo); } catch (_) {}
+  });
+})();
+
+function par(x) { return Math.max(2, Math.floor(x / 2) * 2); }
+function formatarTempo(segundos) {
+  const s = Math.max(0, Math.round(segundos));
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${m} min ${String(r).padStart(2, '0')} s`;
+}
+function formatarMB(bytes) {
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+}
+function limitarNumero(valor, min, max) {
+  return Math.max(min, Math.min(max, valor));
+}
+function mostrarStatus(mensagem, tipo = '') {
+  status.textContent = mensagem;
+  status.className = tipo ? `status-${tipo}` : '';
+}
+function revogarDownloads() {
+  for (const url of urlsDownloads) {
+    try { URL.revokeObjectURL(url); } catch (_) {}
+  }
+  urlsDownloads = [];
+}
+
+// Qualidade: escala logarítmica para oferecer passos mais úteis ao usuário.
+function barraParaMbps(valor) {
+  return Q_MIN * Math.pow(Q_MAX / Q_MIN, valor / 100);
+}
+function mbpsParaBarra(mbps) {
+  const m = limitarNumero(mbps, Q_MIN, Q_MAX);
+  return 100 * Math.log(m / Q_MIN) / Math.log(Q_MAX / Q_MIN);
+}
+function nomeQualidade(valor) {
+  if (valor >= 82) return 'Muito alta';
+  if (valor >= 58) return 'Alta';
+  if (valor >= 30) return 'Recomendada';
+  return 'Econômica';
+}
+function atualizarEstimativa() {
+  const m = Number($('mbps').value);
+  const qtd = marcadas.size;
+  if (!dur || !qtd || !Number.isFinite(m) || m <= 0) {
+    $('estimativa').textContent = 'Selecione um vídeo e pelo menos uma página para estimar o tamanho.';
+    return;
+  }
+  let estimativaPorPagina;
+  let origem;
+  if (Number.isFinite(taxaReferenciaReal) && taxaReferenciaReal > 0) {
+    // Depois da primeira exportação, usa a taxa realmente observada no navegador
+    // para projetar o tamanho das páginas restantes.
+    estimativaPorPagina = (taxaReferenciaReal * 1000000 * dur / 8) * 1.04;
+    origem = `Referência baseada na taxa real da primeira página (${taxaReferenciaReal.toFixed(2)} Mbps)`;
+  } else {
+    // Antes da exportação, é apenas uma projeção a partir do bitrate solicitado.
+    estimativaPorPagina = ((m * 1000000 + AUDIO_BITRATE) * dur / 8) * 1.035;
+    origem = `Projeção teórica usando ${m.toFixed(1)} Mbps solicitados`;
+  }
+  const total = estimativaPorPagina * qtd;
+  const avisoMemoria = total > 400 * 1024 * 1024
+    ? ' Atenção: o volume projetado é alto. Em celulares, gere menos páginas por vez para reduzir o risco de falta de memória.'
+    : '';
+  $('estimativa').textContent = `${origem}: aproximadamente ${formatarMB(estimativaPorPagina)} por página e ${formatarMB(total)} no total. O tamanho real depende do codec, do conteúdo e do navegador.${avisoMemoria}`;
+}
+$('qual').addEventListener('input', () => {
+  if (bloqueioQual) return;
+  taxaReferenciaReal = null;
+  const valor = Number($('qual').value);
+  const mbps = barraParaMbps(valor);
+  $('mbps').value = mbps.toFixed(1);
+  $('qualNome').textContent = nomeQualidade(valor);
+  atualizarEstimativa();
+});
+$('mbps').addEventListener('input', () => {
+  taxaReferenciaReal = null;
+  const m = Number($('mbps').value);
+  if (!Number.isFinite(m) || m <= 0) { atualizarEstimativa(); return; }
+  const ajustado = limitarNumero(m, Q_MIN, Q_MAX);
+  const v = mbpsParaBarra(ajustado);
+  bloqueioQual = true;
+  $('qual').value = String(Math.round(v));
+  bloqueioQual = false;
+  $('qualNome').textContent = nomeQualidade(v);
+  atualizarEstimativa();
+});
+$('qual').value = '68';
+$('mbps').value = barraParaMbps(68).toFixed(1);
+$('qualNome').textContent = nomeQualidade(68);
+
+// Geometria do enquadramento.
+function cortador() {
+  const n = Number($('n').value);
+  const [a, b] = $('modo').value.split(':').map(Number);
+  return { n, w: n * PAGINA, h: par(PAGINA * b / a) };
+}
+function escalaVideo() {
+  if (!H) return 1;
+  const c = cortador();
+  return (c.h / H) * Number($('zoom').value) / 100;
+}
+function limitarPosicao() {
+  if (!W || !H) return;
+  const c = cortador(), s = escalaVideo();
+  const vw = W * s, vh = H * s;
+  if (vw >= c.w) offX = Math.min(0, Math.max(c.w - vw, offX));
+  else offX = Math.min(c.w - vw, Math.max(0, offX));
+  if (vh >= c.h) offY = Math.min(0, Math.max(c.h - vh, offY));
+  else offY = Math.min(c.h - vh, Math.max(0, offY));
+}
+function centralizar() {
+  const c = cortador(), s = escalaVideo();
+  offX = (c.w - W * s) / 2;
+  offY = (c.h - H * s) / 2;
+  limitarPosicao();
+}
+function desenharRegiao(ctx, x, y, w, h, destW, destH) {
+  const s = escalaVideo();
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, destW, destH);
+  if (prev.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  const k = destW / w;
+  try {
+    ctx.drawImage(prev, 0, 0, W, H, (offX - x) * k, (offY - y) * k, W * s * k, H * s * k);
+  } catch (err) {
+    // O quadro seguinte poderá ser desenhado quando o navegador disponibilizar dados.
+  }
+}
+function avisosEnquadramento() {
+  const c = cortador(), s = escalaVideo();
+  const vw = W * s, vh = H * s;
+  const msgs = [];
+  if (vw < c.w - 1) msgs.push(`O vídeo cobre ${Math.round(vw)} de ${c.w} px de largura; o restante ficará preto.`);
+  else if (vw > c.w + 1) msgs.push(`A imagem ultrapassa a largura total em ${Math.round(vw - c.w)} px; essa sobra será cortada.`);
+  if (vh < c.h - 1) msgs.push('A altura do vídeo não preenche o formato selecionado. Aumente o zoom para preencher.');
+  $('aviso').textContent = msgs.join(' ');
+  $('aviso').hidden = !msgs.length;
+}
+function redesenhar() {
+  if (!W) return;
+  const c = cortador();
+  const fator = Math.min(1, PREVIEW_MAX_LARGURA / c.w, PREVIEW_MAX_ALTURA / c.h);
+  const larguraPreview = Math.max(2, Math.round(c.w * fator));
+  const alturaPreview = Math.max(2, Math.round(c.h * fator));
+  // A prévia usa uma resolução limitada para não criar um canvas enorme no iPhone.
+  // A exportação continua sendo renderizada em 1080 px por página.
+  if (enq.width !== larguraPreview) enq.width = larguraPreview;
+  if (enq.height !== alturaPreview) enq.height = alturaPreview;
+  desenharRegiao(ectx, 0, 0, c.w, c.h, larguraPreview, alturaPreview);
+  ectx.strokeStyle = '#f3c969';
+  ectx.lineWidth = Math.max(1, Math.min(3, larguraPreview / 720));
+  ectx.setLineDash([Math.max(3, larguraPreview / 180), Math.max(2, larguraPreview / 240)]);
+  const escalaPreview = larguraPreview / c.w;
+  for (let i = 0; i <= c.n; i++) {
+    const x = i * PAGINA * escalaPreview;
+    ectx.beginPath();
+    ectx.moveTo(x, 0);
+    ectx.lineTo(x, alturaPreview);
+    ectx.stroke();
+  }
+  ectx.setLineDash([]);
+}
+function montarPaginas() {
+  if (!W) return;
+  const c = cortador();
+  const box = $('paginas');
+  box.replaceChildren();
+  for (let i = 1; i <= c.n; i++) {
+    const d = document.createElement('div');
+    d.className = 'pag' + (marcadas.has(i) ? ' sel' : '');
+    const cv = document.createElement('canvas');
+    cv.width = 270;
+    cv.height = Math.round(270 * c.h / PAGINA);
+    desenharRegiao(cv.getContext('2d'), (i - 1) * PAGINA, 0, PAGINA, c.h, cv.width, cv.height);
+    const l = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = marcadas.has(i);
+    cb.setAttribute('aria-label', `Selecionar página ${i}`);
+    cb.addEventListener('change', () => {
+      if (cb.checked) marcadas.add(i); else marcadas.delete(i);
+      d.classList.toggle('sel', cb.checked);
+      atualizarEstimativa();
+    });
+    l.append(cb, document.createTextNode(`Página ${i}`));
+    d.append(cv, l);
+    box.append(d);
+  }
+}
+function atualizarTudo(recentralizar) {
+  if (!W || gravando) return;
+  const c = cortador();
+  $('nTxt').textContent = c.n;
+  if (c.n !== ultimoN) {
+    marcadas = new Set(Array.from({ length:c.n }, (_, i) => i + 1));
+    ultimoN = c.n;
+    recentralizar = true;
+  }
+  const z = Number($('zoom').value);
+  $('zoomTxt').textContent = z === 100 ? 'Ajustado' : `${z}%`;
+  if (recentralizar) centralizar(); else limitarPosicao();
+  avisosEnquadramento();
+  redesenhar();
+  montarPaginas();
+  info.textContent = `Vídeo original: ${W} × ${H} px · ${formatarTempo(dur)}. Saída: ${c.n} página(s) de 1080 × ${c.h} px.`;
+  const compatibilidade = verificarCompatibilidade();
+  go.disabled = !compatibilidade.ok || gravando;
+  atualizarEstimativa();
+}
+
+function atualizarPreviaQuandoPronta() {
+  const tentar = () => {
+    if (prev.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && W) {
+      atualizarTudo(false);
+      return true;
+    }
+    return false;
+  };
+  if (tentar()) return;
+  prev.addEventListener('loadeddata', tentar, { once:true });
+  prev.addEventListener('canplay', tentar, { once:true });
+  prev.addEventListener('seeked', tentar, { once:true });
+  let tentativas = 0;
+  const intervalo = setInterval(() => {
+    if (tentar() || ++tentativas > 30) clearInterval(intervalo);
+  }, 250);
+}
+
+// Tenta identificar uma faixa de áudio usando os indicadores disponíveis no navegador.
+// null significa que o navegador não fornece informação suficiente para confirmar.
+function detectarAudioFonte() {
+  try {
+    if (prev.audioTracks && typeof prev.audioTracks.length === 'number') return prev.audioTracks.length > 0;
+  } catch (_) {}
+  if (typeof prev.mozHasAudio === 'boolean') return prev.mozHasAudio;
+  if (typeof prev.webkitAudioDecodedByteCount === 'number' && prev.webkitAudioDecodedByteCount > 0) return true;
+  return null;
+}
+function atualizarAvisoAudio() {
+  const aviso = $('avisoAudio');
+  const temAudio = detectarAudioFonte();
+  if (temAudio === false) {
+    aviso.textContent = 'Não foi identificada uma faixa de áudio neste vídeo. Os arquivos gerados provavelmente ficarão sem som.';
+    aviso.hidden = false;
+  } else if (temAudio === null) {
+    aviso.textContent = 'O navegador não confirmou se o vídeo possui áudio. A captura será testada durante a exportação; confira o primeiro arquivo antes de gerar todas as páginas.';
+    aviso.hidden = false;
+  } else {
+    aviso.textContent = 'Faixa de áudio identificada. A exportação tentará preservá-la; confira a primeira página ao terminar.';
+    aviso.hidden = false;
+  }
+}
+
+// Carrega o arquivo escolhido e prepara a prévia.
+$('arquivo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.type && !f.type.startsWith('video/')) {
+    mostrarStatus('Escolha um arquivo de vídeo válido.', 'erro');
+    e.target.value = '';
+    return;
+  }
+  if (gravando) { e.target.value = ''; return; }
+  const tokenCarregamento = ++identificadorCarregamento;
+  revogarDownloads();
+  taxaReferenciaReal = null;
+  nomeBase = (f.name || 'video').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '_') || 'video';
+  if (urlOrigem) URL.revokeObjectURL(urlOrigem);
+  urlOrigem = URL.createObjectURL(f);
+  saida.replaceChildren();
+  $('progBox').hidden = true;
+  enq.hidden = true;
+  $('dica').hidden = true;
+  $('play').hidden = true;
+  $('centro').hidden = true;
+  $('aviso').hidden = true;
+  $('avisoAudio').hidden = true;
+  mostrarStatus('');
+  $('avisoAudio').hidden = true;
+  info.textContent = 'Carregando informações do vídeo…';
+  go.disabled = true;
+  ultimoN = 0;
+  W = 0;
+  H = 0;
+  dur = 0;
+  prev.pause();
+  prev.muted = true;
+  prev.src = urlOrigem;
+  prev.load();
+  prev.onloadedmetadata = () => {
+    if (tokenCarregamento !== identificadorCarregamento) return;
+    W = prev.videoWidth;
+    H = prev.videoHeight;
+    dur = Number.isFinite(prev.duration) ? prev.duration : 0;
+    if (!W || !H || !dur) {
+      mostrarStatus('Não foi possível ler a duração ou a resolução deste vídeo. Tente outro arquivo.', 'erro');
+      go.disabled = true;
+      return;
+    }
+    const c0 = cortador();
+    const larguraEscalada = W * (c0.h / H);
+    $('n').value = String(Math.max(1, Math.min(10, Math.round(larguraEscalada / PAGINA))));
+    $('zoom').value = '100';
+    enq.hidden = false;
+    $('dica').hidden = false;
+    $('play').hidden = false;
+    $('centro').hidden = false;
+    try { prev.currentTime = Math.min(1, dur / 2); } catch (_) {}
+    atualizarAvisoAudio();
+    verificarCompatibilidade();
+    atualizarPreviaQuandoPronta();
+  };
+  prev.onerror = () => {
+    if (tokenCarregamento !== identificadorCarregamento) return;
+    mostrarStatus('O navegador não conseguiu abrir este vídeo. Verifique o formato do arquivo.', 'erro');
+  };
+});
+prev.addEventListener('loadeddata', () => {
+  if (W && !gravando && prev.paused) {
+    redesenhar();
+    montarPaginas();
+  }
+});
+prev.addEventListener('seeked', () => {
+  if (W && !gravando && prev.paused) {
+    redesenhar();
+    montarPaginas();
+  }
+});
+['n', 'modo'].forEach(id => $(id).addEventListener('input', () => atualizarTudo(true)));
+$('zoom').addEventListener('input', () => atualizarTudo(false));
+$('centro').addEventListener('click', () => atualizarTudo(true));
+$('todas').addEventListener('click', () => {
+  marcadas = new Set(Array.from({ length:Number($('n').value) }, (_, i) => i + 1));
+  atualizarTudo(false);
+});
+$('nenhuma').addEventListener('click', () => { marcadas = new Set(); atualizarTudo(false); });
+
+function pararLoopPrevia() {
+  if (rafPreview) cancelAnimationFrame(rafPreview);
+  rafPreview = 0;
+}
+function loopPrevia() {
+  pararLoopPrevia();
+  const desenhar = () => {
+    if (prev.paused || prev.ended || gravando) { pararLoopPrevia(); if (!gravando) montarPaginas(); return; }
+    redesenhar();
+    rafPreview = requestAnimationFrame(desenhar);
+  };
+  rafPreview = requestAnimationFrame(desenhar);
+}
+$('play').addEventListener('click', async () => {
+  if (gravando || !W) return;
+  if (prev.paused) {
+    try {
+      prev.muted = true;
+      await prev.play();
+      $('play').textContent = 'Parar prévia';
+      loopPrevia();
+    } catch (err) {
+      mostrarStatus('Não foi possível reproduzir a prévia neste momento.', 'erro');
+    }
+  } else {
+    prev.pause();
+    pararLoopPrevia();
+    $('play').textContent = 'Tocar prévia';
+    redesenhar();
+    montarPaginas();
+  }
+});
+
+// Arrastar o quadro altera a posição do vídeo sem distorcer sua proporção.
+function pontoCanvas(e) {
+  const r = enq.getBoundingClientRect();
+  const c = cortador();
+  return { x:(e.clientX - r.left) * (c.w / r.width), y:(e.clientY - r.top) * (c.h / r.height) };
+}
+enq.addEventListener('pointerdown', e => {
+  if (gravando || !W) return;
+  pointerAtivo = true;
+  ultimoPonto = pontoCanvas(e);
+  try { enq.setPointerCapture(e.pointerId); } catch (_) {}
+  enq.style.cursor = 'grabbing';
+});
+enq.addEventListener('pointermove', e => {
+  if (!pointerAtivo || !ultimoPonto) return;
+  const p = pontoCanvas(e);
+  offX += p.x - ultimoPonto.x;
+  offY += p.y - ultimoPonto.y;
+  ultimoPonto = p;
+  limitarPosicao();
+  avisosEnquadramento();
+  redesenhar();
+});
+function fimArrasto() {
+  if (!pointerAtivo) return;
+  pointerAtivo = false;
+  ultimoPonto = null;
+  enq.style.cursor = 'grab';
+  montarPaginas();
+}
+enq.addEventListener('pointerup', fimArrasto);
+enq.addEventListener('pointercancel', fimArrasto);
+
+// Eventos com limite de tempo: evitam que uma gravação fique aguardando para sempre.
+function esperarEvento(elemento, evento, timeoutMs, eventosErro = ['error']) {
+  return new Promise((resolve, reject) => {
+    let concluido = false;
+    const limpar = () => {
+      clearTimeout(timer);
+      elemento.removeEventListener(evento, sucesso);
+      eventosErro.forEach(nome => elemento.removeEventListener(nome, falha));
+    };
+    const sucesso = ev => {
+      if (concluido) return;
+      concluido = true;
+      limpar();
+      resolve(ev);
+    };
+    const falha = ev => {
+      if (concluido) return;
+      concluido = true;
+      limpar();
+      reject(new Error(`Ocorreu um erro durante o evento ${ev.type}.`));
+    };
+    const timer = setTimeout(() => {
+      if (concluido) return;
+      concluido = true;
+      limpar();
+      reject(new Error(`O navegador demorou demais para responder (${evento}).`));
+    }, timeoutMs);
+    elemento.addEventListener(evento, sucesso, { once:true });
+    eventosErro.forEach(nome => elemento.addEventListener(nome, falha, { once:true }));
+  });
+}
+async function buscarTempo(tempo) {
+  const alvo = limitarNumero(tempo, 0, Math.max(0, dur - 0.04));
+  if (Math.abs(prev.currentTime - alvo) < 0.035 && prev.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  const espera = esperarEvento(prev, 'seeked', 15000, ['error', 'abort']);
+  try { prev.currentTime = alvo; }
+  catch (err) { await espera.catch(() => {}); throw err; }
+  await espera;
+}
+
+// Tenta primeiro a faixa nativa do elemento de vídeo. Se o navegador não a expuser,
+// usa Web Audio como alternativa, mantendo o áudio capturado separado do som local.
+async function prepararAudioPagina() {
+  prev.muted = false;
+  prev.volume = 1;
+  const deteccao = detectarAudioFonte();
+  if (deteccao === false) return { tracks:[], estado:'sem-audio', cleanup:() => {} };
+
+  // O AudioContext é preferido quando já foi liberado pelo clique de exportação.
+  if (audioSourceNode && audioContexto) {
+    try {
+      if (audioContexto.state === 'suspended') {
+        if (audioResumePromise) await audioResumePromise;
+        if (audioContexto.state === 'suspended') await audioContexto.resume();
+      }
+      const destino = audioContexto.createMediaStreamDestination();
+      audioSourceNode.connect(destino);
+      const tracks = destino.stream.getAudioTracks();
+      if (tracks.length) {
+        return {
+          tracks,
+          estado:deteccao === true ? 'capturado' : 'nao-confirmado',
+          cleanup:() => {
+            try { audioSourceNode.disconnect(destino); } catch (_) {}
+            tracks.forEach(t => { try { t.stop(); } catch (_) {} });
+          }
+        };
+      }
+      try { audioSourceNode.disconnect(destino); } catch (_) {}
+    } catch (_) {}
+  }
+
+  // Alternativa nativa para navegadores que expõem captureStream no elemento de vídeo.
+  const metodoCaptura = prev.captureStream || prev.mozCaptureStream || prev.webkitCaptureStream;
+  if (typeof metodoCaptura === 'function') {
+    try {
+      const captura = metodoCaptura.call(prev);
+      const faixasAudio = captura.getAudioTracks();
+      if (faixasAudio.length) {
+        captura.getVideoTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+        return {
+          tracks:faixasAudio,
+          estado:deteccao === true ? 'capturado' : 'nao-confirmado',
+          cleanup:() => { faixasAudio.forEach(t => { try { t.stop(); } catch (_) {} }); }
+        };
+      }
+      captura.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+    } catch (_) {}
+  }
+
+  // Última tentativa: criar o AudioContext nesta etapa, caso a API tenha sido liberada.
+  const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextCtor) {
+    try {
+      if (!audioContexto || audioContexto.state === 'closed') {
+        audioContexto = new AudioContextCtor();
+        audioSourceNode = audioContexto.createMediaElementSource(prev);
+        audioMonitor = audioContexto.createGain();
+        audioMonitor.gain.value = 0;
+        audioSourceNode.connect(audioMonitor);
+        audioMonitor.connect(audioContexto.destination);
+      }
+      if (audioContexto.state === 'suspended') await audioContexto.resume();
+      const destino = audioContexto.createMediaStreamDestination();
+      audioSourceNode.connect(destino);
+      const tracks = destino.stream.getAudioTracks();
+      if (tracks.length) {
+        return {
+          tracks,
+          estado:deteccao === true ? 'capturado' : 'nao-confirmado',
+          cleanup:() => {
+            try { audioSourceNode.disconnect(destino); } catch (_) {}
+            tracks.forEach(t => { try { t.stop(); } catch (_) {} });
+          }
+        };
+      }
+      try { audioSourceNode.disconnect(destino); } catch (_) {}
+    } catch (_) {}
+  }
+  return { tracks:[], estado:'indisponivel', cleanup:() => {} };
+}
+
+function formatosCandidatos() {
+  // Preferir MIME types que declaram codecs de áudio e vídeo explicitamente.
+  return [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm'
+  ];
+}
+function escolherFormato() {
+  if (!window.MediaRecorder) throw new Error('Este navegador não oferece suporte à gravação de vídeo (MediaRecorder).');
+  if (typeof MediaRecorder.isTypeSupported === 'function') {
+    for (const tipo of formatosCandidatos()) {
+      try { if (MediaRecorder.isTypeSupported(tipo)) return tipo; } catch (_) {}
+    }
+    return '';
+  }
+  return '';
+}
+function nomeFormato(mime) {
+  if (!mime) return 'formato automático do navegador';
+  return mime.includes('mp4') ? 'MP4' : mime.includes('webm') ? 'WebM' : mime;
+}
+function verificarCompatibilidade() {
+  const avisos = [];
+  if (!window.MediaRecorder) avisos.push('Este navegador não oferece MediaRecorder.');
+  if (typeof HTMLCanvasElement.prototype.captureStream !== 'function') avisos.push('Este navegador não consegue capturar o canvas para exportação.');
+  let mime = '';
+  try { mime = escolherFormato(); } catch (_) {}
+  const el = $('compatibilidade');
+  if (avisos.length) {
+    el.textContent = avisos.join(' ') + ' Tente uma versão atualizada do Safari ou Chrome em outro dispositivo.';
+    el.className = 'nota erro';
+    return { ok:false, mime };
+  }
+  el.textContent = `Exportação disponível. Formato preferido: ${nomeFormato(mime)}. O navegador pode escolher outro formato compatível.`;
+  el.className = 'nota ok';
+  return { ok:true, mime };
+}
+function criarRecorder(stream, bitrate) {
+  const mime = escolherFormato();
+  const base = { videoBitsPerSecond:bitrate, audioBitsPerSecond:AUDIO_BITRATE };
+  if (mime) {
+    try { return new MediaRecorder(stream, { ...base, mimeType:mime }); }
+    catch (_) { /* tenta o formato automático abaixo */ }
+  }
+  try { return new MediaRecorder(stream, base); }
+  catch (primeiroErro) {
+    try { return new MediaRecorder(stream, { videoBitsPerSecond:bitrate }); }
+    catch (_) { throw new Error(`Não foi possível iniciar a gravação neste navegador. ${primeiroErro.message || ''}`); }
+  }
+}
+
+// Preparar o AudioContext diretamente no clique do usuário aumenta a compatibilidade
+// com navegadores móveis que suspendem o áudio fora de uma interação explícita.
+function iniciarAudioNoClique() {
+  const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextCtor) return Promise.resolve(false);
+  try {
+    if (!audioContexto || audioContexto.state === 'closed') {
+      audioContexto = new AudioContextCtor();
+      audioSourceNode = audioContexto.createMediaElementSource(prev);
+      audioMonitor = audioContexto.createGain();
+      audioMonitor.gain.value = 0;
+      audioSourceNode.connect(audioMonitor);
+      audioMonitor.connect(audioContexto.destination);
+    }
+    if (audioContexto.state === 'suspended') {
+      audioResumePromise = audioContexto.resume().then(() => true).catch(() => false);
+      return audioResumePromise;
+    }
+    audioResumePromise = Promise.resolve(true);
+    return audioResumePromise;
+  } catch (_) {
+    audioResumePromise = Promise.resolve(false);
+    return audioResumePromise;
+  }
+}
+
+async function travarTela() {
+  try {
+    if ('wakeLock' in navigator && navigator.wakeLock.request) travaTela = await navigator.wakeLock.request('screen');
+  } catch (_) { travaTela = null; }
+}
+function soltarTela() {
+  try { if (travaTela) travaTela.release(); } catch (_) {}
+  travaTela = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (gravando && !document.hidden) travarTela();
+});
+
+function atualizarProgresso(indice, fracao, total) {
+  const geral = Math.min(1, (indice + fracao) / total);
+  const pct = Math.floor(geral * 100);
+  prog.value = geral;
+  $('progPct').textContent = `${pct}%`;
+  $('btnTxt').textContent = `Gerando… ${pct}%`;
+  const decorrido = (performance.now() - inicioGeral) / 1000;
+  let resta = '';
+  if (geral > 0.015) resta = ` Restam aproximadamente ${formatarTempo(decorrido / geral - decorrido)}.`;
+  $('progTxt').textContent = `Página ${fila[indice]} (${indice + 1} de ${total}): ${Math.floor(fracao * 100)}% concluída.${resta}`;
+}
+
+function aguardarFimDoVideo() {
+  return new Promise((resolve, reject) => {
+    let finalizado = false;
+    let timerParado = null;
+    let ultimoTempo = prev.currentTime;
+    let ultimoAvanco = performance.now();
+    const limiteMs = Math.max(60000, dur * 1000 * 2 + 30000);
+    const encerrar = (erro = null) => {
+      if (finalizado) return;
+      finalizado = true;
+      clearInterval(verificar);
+      clearTimeout(timerParado);
+      prev.removeEventListener('ended', aoTerminar);
+      prev.removeEventListener('error', aoErro);
+      resolverGravacaoAtual = null;
+      erro ? reject(erro) : resolve();
+    };
+    const aoTerminar = () => encerrar();
+    const aoErro = () => encerrar(new Error('O vídeo apresentou um erro durante a reprodução.'));
+    const verificar = setInterval(() => {
+      if (cancelarSolicitado) { encerrar(new Error('Processamento cancelado.')); return; }
+      if (Math.abs(prev.currentTime - ultimoTempo) > 0.01) {
+        ultimoTempo = prev.currentTime;
+        ultimoAvanco = performance.now();
+      } else if (!prev.paused && !prev.ended && performance.now() - ultimoAvanco > 12000) {
+        mostrarStatus('A reprodução está demorando para avançar. Mantenha a página aberta e o aparelho ativo.');
+      }
+        }, 900);
+    const limitePagina = setTimeout(() => encerrar(new Error('A gravação demorou mais do que o esperado e foi interrompida para evitar travamento.')), limiteMs);
+    timerParado = limitePagina;
+    prev.addEventListener('ended', aoTerminar, { once:true });
+    prev.addEventListener('error', aoErro, { once:true });
+    resolverGravacaoAtual = encerrar;
+    prev.play().catch(err => encerrar(new Error(`O navegador não conseguiu reproduzir o vídeo para exportação: ${err.message || 'reprodução bloqueada'}.`)));
+  });
+}
+
+function criarLinkDownload(blob, indice, altura, bitrateSolicitado, audioEstado) {
+  const tipo = blob.type || 'video/webm';
+  const extensao = tipo.includes('mp4') ? 'mp4' : tipo.includes('webm') ? 'webm' : 'video';
+  const nomeArquivo = `${nomeBase}_pagina${indice}.${extensao}`;
+  const url = URL.createObjectURL(blob);
+  urlsDownloads.push(url);
+  const taxaEfetiva = dur > 0 ? (blob.size * 8 / dur / 1000000) : 0;
+  const a = document.createElement('a');
+  a.className = 'dl';
+  a.href = url;
+  a.download = nomeArquivo;
+  const titulo = document.createElement('span');
+  titulo.textContent = `Baixar página ${indice}`;
+  const detalhe = document.createElement('span');
+  detalhe.className = 'dl-sub';
+  const textoAudio = audioEstado === 'sem-audio' || audioEstado === 'indisponivel'
+    ? ' · sem áudio'
+    : audioEstado === 'nao-confirmado' ? ' · áudio não confirmado' : ' · faixa de áudio conectada';
+  detalhe.textContent = `${PAGINA} × ${altura} px · ${formatarMB(blob.size)} · alvo ${ (bitrateSolicitado / 1000000).toFixed(1) } Mbps · ${taxaEfetiva.toFixed(2)} Mbps efetivos${textoAudio} · ${nomeFormato(tipo)}`;
+  a.append(titulo, detalhe);
+  a.addEventListener('click', async ev => {
+    // Em iPhone/iPad, oferecer a folha nativa para salvar em Arquivos.
+    try {
+      if (navigator.share && navigator.canShare && typeof File !== 'undefined') {
+        const arquivo = new File([blob], nomeArquivo, { type:tipo });
+        if (navigator.canShare({ files:[arquivo] })) {
+          ev.preventDefault();
+          try { await navigator.share({ files:[arquivo], title:nomeArquivo }); }
+          catch (err) {
+            if (err && err.name !== 'AbortError') mostrarStatus('Não foi possível abrir o compartilhamento. Toque novamente ou tente o link de download.', 'erro');
+          }
+        }
+      }
+    } catch (_) {
+      // Se compartilhar não estiver disponível, o link download continua funcionando.
+    }
+  });
+  saida.append(a);
+  return { nomeArquivo, taxaEfetiva, tipo };
+}
+
+async function gravarPagina(indicePagina, bitrate, indiceFila, total) {
+  const c = cortador();
+  const canvas = document.createElement('canvas');
+  canvas.width = PAGINA;
+  canvas.height = c.h;
+  const ctx = canvas.getContext('2d', { alpha:false });
+  if (!ctx) throw new Error('Não foi possível criar a área de renderização neste aparelho.');
+  if (typeof canvas.captureStream !== 'function') throw new Error('Este navegador não permite capturar o vídeo do canvas.');
+
+  const videoStream = canvas.captureStream(FPS_EXPORTACAO);
+  if (!videoStream.getVideoTracks().length) throw new Error('O navegador não disponibilizou uma faixa de vídeo para exportação.');
+  let audioInfo = { tracks:[], estado:'indisponivel', cleanup:() => {} };
+  let recorder = null;
+  let chunks = [];
+  let relogio = null;
+  let finalizou = false;
+  let desenhoAtivo = false;
+  let idFrameVideo = 0;
+  let idRafCanvas = 0;
+  const xOrigem = (indicePagina - 1) * PAGINA;
+  const desenharQuadro = () => {
+    if (!desenhoAtivo) return;
+    desenharRegiao(ctx, xOrigem, 0, PAGINA, c.h, PAGINA, c.h);
+    if (typeof prev.requestVideoFrameCallback === 'function') {
+      idFrameVideo = prev.requestVideoFrameCallback(desenharQuadro);
+    } else {
+      idRafCanvas = requestAnimationFrame(desenharQuadro);
+    }
+  };
+  const iniciarDesenho = () => {
+    desenhoAtivo = true;
+    desenharQuadro();
+  };
+  const pararDesenho = () => {
+    desenhoAtivo = false;
+    if (idFrameVideo && typeof prev.cancelVideoFrameCallback === 'function') {
+      try { prev.cancelVideoFrameCallback(idFrameVideo); } catch (_) {}
+    }
+    if (idRafCanvas) cancelAnimationFrame(idRafCanvas);
+    idFrameVideo = 0;
+    idRafCanvas = 0;
+  };
+
+  try {
+    await buscarTempo(0);
+    audioInfo = await prepararAudioPagina();
+    if (cancelarSolicitado) throw new Error('Processamento cancelado.');
+    audioInfo.tracks.forEach(track => {
+      if (track && track.readyState === 'live') videoStream.addTrack(track);
+    });
+
+    if (indiceFila === 0) {
+      if (audioInfo.estado === 'indisponivel' && detectarAudioFonte() !== false) {
+        const seguirSemAudio = window.confirm('Não foi possível capturar o áudio deste vídeo neste navegador. Deseja continuar e gerar os arquivos sem áudio?');
+        if (!seguirSemAudio) throw new Error('Exportação cancelada: captura de áudio indisponível.');
+      }
+      if (audioInfo.estado === 'sem-audio') {
+        $('avisoAudio').textContent = 'Este vídeo não possui uma faixa de áudio detectável. Os arquivos serão gerados sem som.';
+        $('avisoAudio').hidden = false;
+      } else if (audioInfo.estado === 'indisponivel') {
+        $('avisoAudio').textContent = 'Não foi possível capturar o áudio neste navegador. O arquivo desta tentativa será gerado sem som.';
+        $('avisoAudio').hidden = false;
+      } else if (audioInfo.estado === 'nao-confirmado') {
+        $('avisoAudio').textContent = 'A captura de áudio foi preparada, mas o navegador não permite confirmar a faixa original. Confira o som no primeiro arquivo.';
+        $('avisoAudio').hidden = false;
+      } else {
+        $('avisoAudio').textContent = 'Faixa de áudio conectada à gravação.';
+        $('avisoAudio').hidden = false;
+      }
+    }
+
+    recorder = criarRecorder(videoStream, bitrate);
+    recorderAtual = recorder;
+    recorder.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    let erroRecorder = null;
+    const parada = new Promise(resolve => {
+      const limite = setTimeout(() => {
+        erroRecorder = new Error('O navegador não finalizou o arquivo de vídeo no tempo esperado.');
+        resolve();
+      }, 20000);
+      recorder.onstop = () => { clearTimeout(limite); resolve(); };
+      recorder.onerror = ev => {
+        clearTimeout(limite);
+        erroRecorder = new Error(ev.error && ev.error.message ? ev.error.message : 'O gravador apresentou um erro.');
+        if (resolverGravacaoAtual) resolverGravacaoAtual(erroRecorder);
+        resolve();
+      };
+    });
+
+    let ultimoT = -1;
+    let ultimoMov = performance.now();
+    const msgNormal = `Gerando a página ${indicePagina}. Mantenha esta página aberta.`;
+    mostrarStatus(msgNormal);
+    relogio = setInterval(() => {
+      const t = prev.currentTime;
+      if (t > ultimoT + 0.015) {
+        ultimoT = t;
+        ultimoMov = performance.now();
+      } else if (!prev.ended && performance.now() - ultimoMov > 10000) {
+        mostrarStatus('O vídeo parece estar pausado. Mantenha o aparelho ativo e esta página em primeiro plano.');
+      }
+      atualizarProgresso(indiceFila, Math.min(1, dur ? t / dur : 0), total);
+    }, 350);
+
+    if (cancelarSolicitado) throw new Error('Processamento cancelado.');
+    // O canvas precisa receber cada quadro do vídeo; sem este laço a exportação fica preta.
+    desenharRegiao(ctx, xOrigem, 0, PAGINA, c.h, PAGINA, c.h);
+    recorder.start(1000);
+    iniciarDesenho();
+    await aguardarFimDoVideo();
+    pararDesenho();
+    finalizou = true;
+    await new Promise(resolve => setTimeout(resolve, 180));
+    if (recorder.state !== 'inactive') recorder.stop();
+    await parada;
+    if (erroRecorder) throw erroRecorder;
+
+    if (cancelarSolicitado) throw new Error('Processamento cancelado.');
+    const mime = recorder.mimeType || (chunks[0] && chunks[0].type) || 'video/webm';
+    const blob = new Blob(chunks, { type:mime });
+    if (!blob.size) throw new Error(`A página ${indicePagina} foi gravada, mas o arquivo ficou vazio.`);
+    const resultado = criarLinkDownload(blob, indicePagina, c.h, bitrate, audioInfo.estado);
+    if (indiceFila === 0 && resultado.taxaEfetiva > 0) {
+      taxaReferenciaReal = resultado.taxaEfetiva;
+      atualizarEstimativa();
+    }
+    if (audioInfo.estado === 'nao-confirmado') {
+      $('avisoAudio').textContent = 'A faixa de áudio foi conectada, mas o navegador não permite confirmar o conteúdo sonoro do arquivo. Reproduza a primeira página para verificar.';
+    } else if (audioInfo.estado === 'indisponivel') {
+      $('avisoAudio').textContent = 'O vídeo foi exportado sem áudio porque o navegador não permitiu capturá-lo.';
+    }
+    atualizarProgresso(indiceFila, 1, total);
+    mostrarStatus(`Página ${indicePagina} pronta: ${formatarMB(blob.size)} · taxa efetiva ${resultado.taxaEfetiva.toFixed(2)} Mbps.`, 'ok');
+    return { blob, audioEstado:audioInfo.estado, taxaEfetiva:resultado.taxaEfetiva };
+  } catch (err) {
+    if (recorder && recorder.state !== 'inactive') {
+      try { recorder.stop(); } catch (_) {}
+    }
+    throw err;
+  } finally {
+    pararDesenho();
+    if (relogio) clearInterval(relogio);
+    if (recorderAtual === recorder) recorderAtual = null;
+    try { audioInfo.cleanup(); } catch (_) {}
+    // A faixa de vídeo é criada exclusivamente para esta página; pode ser liberada agora.
+    videoStream.getVideoTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+    // As faixas de áudio nativas também são liberadas no cleanup acima.
+    chunks = [];
+    if (!finalizou && prev.paused === false) prev.pause();
+  }
+}
+
+function bloquearControles(bloquear) {
+  ['arquivo','n','modo','zoom','qual','mbps','todas','nenhuma','centro','play','tema'].forEach(id => {
+    const el = $(id);
+    if (el) el.disabled = bloquear;
+  });
+  document.querySelectorAll('#paginas input[type="checkbox"]').forEach(el => { el.disabled = bloquear; });
+  $('cancelar').disabled = !bloquear;
+}
+
+async function cancelarProcessamento() {
+  if (!gravando || cancelarSolicitado) return;
+  cancelarSolicitado = true;
+  $('cancelar').disabled = true;
+  $('cancelar').textContent = 'Cancelando…';
+  mostrarStatus('Cancelando com segurança a gravação atual…');
+  try { prev.pause(); } catch (_) {}
+  if (resolverGravacaoAtual) resolverGravacaoAtual(new Error('Processamento cancelado.'));
+  if (recorderAtual && recorderAtual.state !== 'inactive') {
+    try { recorderAtual.stop(); } catch (_) {}
+  }
+}
+$('cancelar').addEventListener('click', cancelarProcessamento);
+
+// Fluxo principal de exportação.
+go.addEventListener('click', async () => {
+  if (gravando || !W) return;
+  fila = Array.from(marcadas).sort((a,b) => a - b);
+  if (!fila.length) { mostrarStatus('Selecione pelo menos uma página antes de gerar os vídeos.', 'erro'); return; }
+  const mbps = Number($('mbps').value);
+  if (!Number.isFinite(mbps) || mbps < Q_MIN || mbps > Q_MAX) {
+    mostrarStatus(`Informe uma taxa entre ${Q_MIN} e ${Q_MAX} Mbps.`, 'erro');
+    return;
+  }
+  const compatibilidade = verificarCompatibilidade();
+  if (!compatibilidade.ok) {
+    mostrarStatus('Este navegador não oferece os recursos necessários para exportar. Atualize o navegador ou tente outro dispositivo.', 'erro');
+    return;
+  }
+  const tipoEscolhido = compatibilidade.mime;
+
+  revogarDownloads();
+  saida.replaceChildren();
+  prev.pause();
+  pararLoopPrevia();
+  $('play').textContent = 'Tocar prévia';
+  cancelarSolicitado = false;
+  taxaReferenciaReal = null;
+  gravando = true;
+  document.body.classList.add('gravando');
+  bloquearControles(true);
+  go.disabled = true;
+  go.classList.add('ocupado');
+  $('spin').hidden = false;
+  $('btnTxt').textContent = 'Preparando…';
+  $('cancelar').hidden = false;
+  $('cancelar').disabled = false;
+  $('cancelar').textContent = 'Cancelar processamento';
+  $('progBox').hidden = false;
+  prog.value = 0;
+  $('progPct').textContent = '0%';
+  $('progTxt').textContent = 'Preparando a primeira página…';
+  $('progBox').scrollIntoView({ behavior:'smooth', block:'center' });
+  inicioGeral = performance.now();
+  // Estas chamadas são iniciadas ainda dentro do clique para atender às regras
+  // de ativação do usuário em Safari/iOS e outros navegadores móveis.
+  prev.muted = false;
+  prev.volume = 1;
+  const audioPronto = iniciarAudioNoClique();
+  await audioPronto;
+  await travarTela();
+  $('compatibilidade').textContent = `Formato solicitado: ${nomeFormato(tipoEscolhido)}. O tipo final será confirmado pelo gravador.`;
+
+  let concluidas = 0;
+  let erroFinal = null;
+  try {
+    const bitrate = Math.round(mbps * 1000000);
+    const total = fila.length;
+    for (let k = 0; k < total; k++) {
+      if (cancelarSolicitado) break;
+      atualizarProgresso(k, 0, total);
+      await gravarPagina(fila[k], bitrate, k, total);
+      concluidas++;
+    }
+    if (cancelarSolicitado) {
+      mostrarStatus(`Processamento cancelado. ${concluidas} página(s) concluída(s) continuam disponíveis para download.`, 'erro');
+      $('progTxt').textContent = 'Processamento interrompido pelo usuário.';
+    } else {
+      prog.value = 1;
+      $('progPct').textContent = '100%';
+      $('progTxt').textContent = `Concluído! ${concluidas} página(s) gerada(s). Confira o tamanho e a taxa efetiva exibidos em cada botão.`;
+      mostrarStatus('Exportação concluída. Use os botões abaixo para salvar os vídeos.', 'ok');
+    }
+  } catch (err) {
+    erroFinal = err;
+    if (cancelarSolicitado || (err && err.message === 'Processamento cancelado.')) {
+      mostrarStatus(`Processamento cancelado. ${concluidas} página(s) concluída(s) continuam disponíveis.`, 'erro');
+      $('progTxt').textContent = 'Processamento interrompido pelo usuário.';
+    } else {
+      mostrarStatus(`Não foi possível concluir a exportação: ${err.message || 'erro desconhecido'}`, 'erro');
+      $('progTxt').textContent = 'A exportação foi interrompida. As páginas concluídas continuam disponíveis.';
+    }
+  } finally {
+    soltarTela();
+    try { prev.pause(); } catch (_) {}
+    prev.muted = true;
+    gravando = false;
+    document.body.classList.remove('gravando');
+    bloquearControles(false);
+    go.classList.remove('ocupado');
+    $('spin').hidden = true;
+    $('btnTxt').textContent = 'Gerar vídeos';
+    $('cancelar').hidden = true;
+    $('cancelar').disabled = true;
+    go.disabled = !W || !verificarCompatibilidade().ok;
+    try { await buscarTempo(Math.min(1, dur / 2)); } catch (_) {}
+    if (W) { redesenhar(); montarPaginas(); }
+    if (erroFinal && !cancelarSolicitado) console.error('Falha na exportação:', erroFinal);
+  }
+});
+
+// Limpeza de recursos temporários ao sair da página.
+window.addEventListener('pagehide', () => {
+  pararLoopPrevia();
+  if (recorderAtual && recorderAtual.state !== 'inactive') { try { recorderAtual.stop(); } catch (_) {} }
+  try { prev.pause(); } catch (_) {}
+  revogarDownloads();
+  if (urlOrigem) { try { URL.revokeObjectURL(urlOrigem); } catch (_) {} }
+  soltarTela();
+  if (audioContexto && audioContexto.state !== 'closed') {
+    try { audioContexto.close(); } catch (_) {}
+  }
+});
+</script>
+</body>
+</html>
