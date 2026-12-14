@@ -543,14 +543,16 @@
     display: block;
     width: 100%;
     max-height: 60vh;
-    margin-top: 15px;
+    margin-top: 10px;
     border: 1px solid var(--borda);
     border-radius: 14px;
     background: #000;
     object-fit: contain;
+    transform: translateZ(0);
   }
 
   #enquadro {
+    margin-top: 15px;
     touch-action: none;
     cursor: grab;
   }
@@ -888,7 +890,7 @@
     #enquadro,
     #gifPreviewCanvas {
       max-height: 55vh;
-      margin-top: 12px;
+      margin-top: 10px;
       border-radius: 11px;
     }
 
@@ -1211,10 +1213,11 @@
 <div id="painel-gif" role="tabpanel" aria-labelledby="tabGif" hidden>
 <main class="layout-principal">
 
+  <!-- 1: VÍDEO E EXTRAÇÃO -->
   <section class="card" aria-labelledby="gif-titulo-arquivo">
     <h2 class="secao-titulo" id="gif-titulo-arquivo">
       <span class="numero">1</span>
-      Vídeo e intervalo
+      Vídeo e corte de quadros
     </h2>
 
     <input
@@ -1236,21 +1239,22 @@
     ></video>
 
     <div class="linha-label" style="margin-top:17px">
-      <label for="gifIntervalo">Intervalo entre quadros</label>
-      <span class="valor" id="gifIntervaloTxt">0,2 s</span>
+      <label for="gifIntervalo">Intervalo entre cortes</label>
+      <span class="valor" id="gifIntervaloTxt">0,1 s</span>
     </div>
 
     <input
       type="range"
       id="gifIntervalo"
-      min="0.2"
+      min="0.1"
       max="1.0"
-      value="0.2"
+      value="0.1"
       step="0.1"
     >
 
     <div class="rotulos">
-      <span>0,2 s (mais quadros)</span>
+      <span>0,1 s (mais quadros)</span>
+      <span>0,5 s</span>
       <span>1,0 s (menos quadros)</span>
     </div>
 
@@ -1260,21 +1264,37 @@
 
     <button id="gifExtrairBtn" class="primario" type="button" disabled>
       <span class="spinner" id="gifSpinExtrair" hidden></span>
-      <span id="gifBtnExtrairTxt">Extrair quadros do vídeo</span>
+      <span id="gifBtnExtrairTxt">Cortar quadros do vídeo</span>
     </button>
 
     <button id="gifCancelarExtracao" class="secundario" type="button" hidden>
-      Cancelar extração
+      Cancelar corte
     </button>
+
+    <!-- PRÉVIA LOGO ABAIXO DO CORTE DE QUADROS -->
+    <div id="gifPreviewArea" hidden>
+      <label style="margin-top:20px">Prévia do resultado</label>
+      <canvas
+        id="gifPreviewCanvas"
+        aria-label="Prévia animada dos quadros cortados"
+      ></canvas>
+
+      <div class="acoes">
+        <button type="button" class="secundario" id="gifTogglePreview">
+          Pausar prévia
+        </button>
+      </div>
+    </div>
   </section>
 
+  <!-- 2: MODO AUTOMÁTICO / MANUAL E SELEÇÃO DE QUADROS -->
   <section class="card" aria-labelledby="gif-titulo-quadros">
     <h2 class="secao-titulo" id="gif-titulo-quadros">
       <span class="numero">2</span>
-      Seleção dos quadros
+      Automático ou manual e quadros
     </h2>
 
-    <label>Modo de seleção</label>
+    <label>Modo de seleção (Automático ou Manual)</label>
     <div class="modo-toggle" role="group" aria-label="Modo de seleção de quadros">
       <button type="button" class="modo-opcao ativo" id="gifModoAuto">
         Automático (alternados)
@@ -1301,16 +1321,17 @@
     </div>
 
     <p id="gifContagemQuadros" class="ajuda" style="margin-top:12px" aria-live="polite">
-      Nenhum quadro extraído ainda.
+      Nenhum quadro cortado ainda.
     </p>
 
     <div id="gifGradeQuadros" class="grade-quadros-gif" hidden></div>
   </section>
 
+  <!-- 3: VELOCIDADE E GERAÇÃO DO GIF -->
   <section class="card" aria-labelledby="gif-titulo-export">
     <h2 class="secao-titulo" id="gif-titulo-export">
       <span class="numero">3</span>
-      Prévia, velocidade e GIF
+      Velocidade e exportar GIF
     </h2>
 
     <div class="linha-label">
@@ -1335,20 +1356,6 @@
 
     <p id="gifTempoQuadroInfo" class="ajuda" style="margin-top:10px"></p>
 
-    <div id="gifPreviewArea" hidden>
-      <label style="margin-top:16px">Prévia animada (antes de baixar)</label>
-      <canvas
-        id="gifPreviewCanvas"
-        aria-label="Prévia animada do GIF com os quadros e velocidade selecionados"
-      ></canvas>
-
-      <div class="acoes">
-        <button type="button" class="secundario" id="gifTogglePreview">
-          Pausar prévia
-        </button>
-      </div>
-    </div>
-
     <button id="gifGerarBtn" class="primario" type="button" disabled>
       <span class="spinner" id="gifSpinGerar" hidden></span>
       <span id="gifBtnGerarTxt">Gerar GIF animado</span>
@@ -1360,7 +1367,7 @@
 
     <p class="nota">
       Todo o processamento ocorre localmente no seu aparelho, sem envio para servidores.
-      Verifique a prévia acima antes de gerar o arquivo final.
+      A prévia acima já reflete os quadros e a velocidade escolhidos.
     </p>
 
     <div id="gifProgBox" class="progresso" hidden aria-live="polite">
@@ -1410,7 +1417,7 @@
     } else {
       cabSobre.textContent = 'Criador de animação';
       cabTitulo.textContent = 'Gif Video';
-      cabSub.textContent = 'Extraia quadros do vídeo e gere um GIF animado no seu aparelho.';
+      cabSub.textContent = 'Corte quadros em intervalos curtos, veja a prévia e gere seu GIF.';
     }
 
     window.dispatchEvent(new CustomEvent('troca-aba', { detail: { aba } }));
@@ -3554,7 +3561,7 @@ window.addEventListener('pagehide', () => {
   const tempoQuadroInfo = $('gifTempoQuadroInfo');
   const previewArea = $('gifPreviewArea');
   const previewCanvas = $('gifPreviewCanvas');
-  const previewCtx = previewCanvas.getContext('2d');
+  const previewCtx = previewCanvas.getContext('2d', { alpha: false });
   const btnTogglePreview = $('gifTogglePreview');
 
   const btnGerar = $('gifGerarBtn');
@@ -3568,7 +3575,8 @@ window.addEventListener('pagehide', () => {
   const statusEl = $('gifStatus');
   const saidaEl = $('gifSaida');
 
-  const MAX_LADO_GIF = 480;
+  // Resolução otimizada para extração, prévia fluida e geração rápida no celular
+  const MAX_LADO_GIF = 384;
 
   let gifUrlOrigem = null;
   let gifNomeBase = 'animacao';
@@ -3579,8 +3587,9 @@ window.addEventListener('pagehide', () => {
   let gifOutH = 0;
 
   let quadrosExtraidos = [];
+  let quadrosAtivosCache = [];
   let modoSelecao = 'auto';
-  let intervaloUsadoNaExtracao = 0.2;
+  let intervaloUsadoNaExtracao = 0.1;
 
   let extraindo = false;
   let cancelarExtracaoFlag = false;
@@ -3588,8 +3597,9 @@ window.addEventListener('pagehide', () => {
   let cancelarGeracaoFlag = false;
 
   let previewRodando = true;
-  let previewTimer = null;
+  let previewRafId = 0;
   let previewIndiceAtual = 0;
+  let previewUltimoTempoMs = 0;
   let urlsGifDownloads = [];
   let tokenCarregamentoGif = 0;
 
@@ -3623,9 +3633,9 @@ window.addEventListener('pagehide', () => {
   }
 
   function pararPreviewAnimada() {
-    if (previewTimer) {
-      clearTimeout(previewTimer);
-      previewTimer = null;
+    if (previewRafId) {
+      cancelAnimationFrame(previewRafId);
+      previewRafId = 0;
     }
   }
 
@@ -3639,7 +3649,7 @@ window.addEventListener('pagehide', () => {
     txtIntervalo.textContent = `${formatarNumeroBR(intervalo, 1)} s`;
 
     if (!gifDur) {
-      resumoExtracao.textContent = 'Envie um vídeo para calcular a quantidade de quadros.';
+      resumoExtracao.textContent = 'Envie um vídeo para calcular quantos quadros serão cortados.';
       avisoEl.hidden = true;
       return;
     }
@@ -3648,11 +3658,11 @@ window.addEventListener('pagehide', () => {
     const mantidosAuto = Math.ceil(totalEst / 2);
 
     resumoExtracao.textContent =
-      `Serão extraídos aproximadamente ${totalEst} quadro(s) ao longo de ${formatarTempoGif(gifDur)} (cerca de ${mantidosAuto} mantidos no modo automático).`;
+      `Serão cortados aproximadamente ${totalEst} quadro(s) a cada ${formatarNumeroBR(intervalo, 1)} s ao longo de ${formatarTempoGif(gifDur)} (${mantidosAuto} no modo automático).`;
 
-    if (totalEst > 250) {
+    if (totalEst > 220) {
       avisoEl.textContent =
-        `Atenção: ${totalEst} quadros é um volume alto para celulares. Aumentar o intervalo (ex.: 0,4 s ou 0,5 s) acelera o processamento no iPhone.`;
+        `${totalEst} quadros serão cortados. O processamento está otimizado para celular, mas um intervalo de 0,2 s ou 0,3 s deixa a geração ainda mais rápida.`;
       avisoEl.hidden = false;
     } else {
       avisoEl.hidden = true;
@@ -3661,9 +3671,13 @@ window.addEventListener('pagehide', () => {
 
   sliderIntervalo.addEventListener('input', atualizarResumoExtracao);
 
+  function sincronizarQuadrosAtivos() {
+    quadrosAtivosCache = quadrosExtraidos.filter(q => q.selected);
+  }
+
   function calcularDelayMsPorQuadro() {
     const velocidade = Number(sliderVelocidade.value) || 1.0;
-    const selecionados = quadrosExtraidos.filter(q => q.selected);
+    const selecionados = quadrosAtivosCache;
 
     let passoOriginalSeg = intervaloUsadoNaExtracao * (modoSelecao === 'auto' ? 2 : 1);
 
@@ -3675,7 +3689,7 @@ window.addEventListener('pagehide', () => {
     }
 
     const delaySeg = passoOriginalSeg / velocidade;
-    return Math.max(20, Math.min(655350, Math.round(delaySeg * 1000)));
+    return Math.max(16, Math.min(655350, Math.round(delaySeg * 1000)));
   }
 
   function atualizarInfoVelocidade() {
@@ -3687,9 +3701,9 @@ window.addEventListener('pagehide', () => {
 
     txtVelocidade.textContent = rotulo;
 
-    const selecionados = quadrosExtraidos.filter(q => q.selected);
+    const selecionados = quadrosAtivosCache;
     if (!selecionados.length) {
-      tempoQuadroInfo.textContent = 'A velocidade ajusta o ritmo final da animação sem alterar os quadros extraídos.';
+      tempoQuadroInfo.textContent = 'A velocidade ajusta o ritmo final da animação sem alterar os quadros cortados.';
       return;
     }
 
@@ -3697,51 +3711,57 @@ window.addEventListener('pagehide', () => {
     const duracaoFinalGif = (delayMs * selecionados.length) / 1000;
 
     tempoQuadroInfo.textContent =
-      `Cada quadro ficará visível por ${formatarNumeroBR(delayMs / 1000, 2)} s · Duração total do GIF: ${formatarNumeroBR(duracaoFinalGif, 1)} s (${selecionados.length} quadros).`;
+      `Intervalo efetivo: ${formatarNumeroBR(delayMs / 1000, 2)} s/quadro · Duração do GIF: ${formatarNumeroBR(duracaoFinalGif, 1)} s (${selecionados.length} quadros).`;
   }
 
-  sliderVelocidade.addEventListener('input', atualizarInfoVelocidade);
+  sliderVelocidade.addEventListener('input', () => {
+    atualizarInfoVelocidade();
+  });
+
+  function desenharQuadroNaPrevia(quadro) {
+    if (!quadro || !quadro.bitmap) return;
+    previewCtx.drawImage(quadro.bitmap, 0, 0, gifOutW, gifOutH);
+  }
 
   function iniciarPreviewAnimada() {
     pararPreviewAnimada();
+    sincronizarQuadrosAtivos();
 
-    const selecionados = quadrosExtraidos.filter(q => q.selected);
-    if (!selecionados.length || !gifOutW || !gifOutH) {
+    if (!quadrosAtivosCache.length || !gifOutW || !gifOutH) {
       previewArea.hidden = true;
       return;
     }
 
     previewArea.hidden = false;
-    previewCanvas.width = gifOutW;
-    previewCanvas.height = gifOutH;
+    if (previewCanvas.width !== gifOutW) previewCanvas.width = gifOutW;
+    if (previewCanvas.height !== gifOutH) previewCanvas.height = gifOutH;
 
-    if (previewIndiceAtual >= selecionados.length) {
+    if (previewIndiceAtual >= quadrosAtivosCache.length) {
       previewIndiceAtual = 0;
     }
 
-    const passo = () => {
-      const listaAtual = quadrosExtraidos.filter(q => q.selected);
-      if (!listaAtual.length) {
-        previewArea.hidden = true;
+    desenharQuadroNaPrevia(quadrosAtivosCache[previewIndiceAtual]);
+    previewUltimoTempoMs = performance.now();
+
+    if (!previewRodando) return;
+
+    const tick = agora => {
+      if (!previewRodando || !quadrosAtivosCache.length) {
+        previewRafId = 0;
         return;
       }
 
-      if (previewIndiceAtual >= listaAtual.length) {
-        previewIndiceAtual = 0;
+      const delay = calcularDelayMsPorQuadro();
+      if (agora - previewUltimoTempoMs >= delay) {
+        previewUltimoTempoMs = agora;
+        previewIndiceAtual = (previewIndiceAtual + 1) % quadrosAtivosCache.length;
+        desenharQuadroNaPrevia(quadrosAtivosCache[previewIndiceAtual]);
       }
 
-      const quadro = listaAtual[previewIndiceAtual];
-      previewCtx.clearRect(0, 0, gifOutW, gifOutH);
-      previewCtx.drawImage(quadro.canvas, 0, 0, gifOutW, gifOutH);
-
-      previewIndiceAtual = (previewIndiceAtual + 1) % listaAtual.length;
-
-      if (previewRodando) {
-        previewTimer = setTimeout(passo, calcularDelayMsPorQuadro());
-      }
+      previewRafId = requestAnimationFrame(tick);
     };
 
-    passo();
+    previewRafId = requestAnimationFrame(tick);
   }
 
   btnTogglePreview.addEventListener('click', () => {
@@ -3769,11 +3789,12 @@ window.addEventListener('pagehide', () => {
   }
 
   function atualizarInterfaceSelecao() {
+    sincronizarQuadrosAtivos();
     const total = quadrosExtraidos.length;
-    const selecionados = quadrosExtraidos.filter(q => q.selected).length;
+    const selecionados = quadrosAtivosCache.length;
 
     if (!total) {
-      contagemQuadrosEl.textContent = 'Nenhum quadro extraído ainda.';
+      contagemQuadrosEl.textContent = 'Nenhum quadro cortado ainda.';
       gradeQuadros.hidden = true;
       btnGerar.disabled = true;
       previewArea.hidden = true;
@@ -3813,7 +3834,7 @@ window.addEventListener('pagehide', () => {
       const thumb = document.createElement('canvas');
       thumb.width = q.canvas.width;
       thumb.height = q.canvas.height;
-      thumb.getContext('2d').drawImage(q.canvas, 0, 0);
+      thumb.getContext('2d', { alpha: false }).drawImage(q.canvas, 0, 0);
 
       const lbl = document.createElement('label');
       const cb = document.createElement('input');
@@ -3824,8 +3845,9 @@ window.addEventListener('pagehide', () => {
       cb.addEventListener('change', () => {
         q.selected = cb.checked;
         card.className = 'pag ' + (q.selected ? 'sel' : 'descartado');
+        sincronizarQuadrosAtivos();
 
-        const selCount = quadrosExtraidos.filter(item => item.selected).length;
+        const selCount = quadrosAtivosCache.length;
         contagemQuadrosEl.textContent =
           `${selCount} de ${quadrosExtraidos.length} quadro(s) selecionados para o GIF.`;
         btnGerar.disabled = selCount === 0 || gerandoGif || extraindo;
@@ -3895,6 +3917,16 @@ window.addEventListener('pagehide', () => {
     atualizarInterfaceSelecao();
   });
 
+  function liberarQuadrosExtraidos() {
+    for (const q of quadrosExtraidos) {
+      if (q && q.bitmap && typeof q.bitmap.close === 'function') {
+        try { q.bitmap.close(); } catch (_) {}
+      }
+    }
+    quadrosExtraidos = [];
+    quadrosAtivosCache = [];
+  }
+
   inputArquivo.addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -3915,7 +3947,7 @@ window.addEventListener('pagehide', () => {
     pararPreviewAnimada();
     revogarDownloadsGif();
     saidaEl.replaceChildren();
-    quadrosExtraidos = [];
+    liberarQuadrosExtraidos();
     atualizarInterfaceSelecao();
 
     progBox.hidden = true;
@@ -3960,7 +3992,7 @@ window.addEventListener('pagehide', () => {
       gifOutH = Math.max(2, Math.round((gifH * escala) / 2) * 2);
 
       infoEl.textContent =
-        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução do GIF: ${gifOutW} × ${gifOutH} px.`;
+        `Vídeo carregado: ${gifW} × ${gifH} px · Duração: ${formatarTempoGif(gifDur)} · Resolução otimizada: ${gifOutW} × ${gifOutH} px.`;
 
       btnExtrair.disabled = false;
       atualizarResumoExtracao();
@@ -4003,7 +4035,7 @@ window.addEventListener('pagehide', () => {
         if (concluido) return;
         concluido = true;
         limpar();
-        reject(new Error('Erro ao posicionar o vídeo para capturar quadro.'));
+        reject(new Error('Erro ao posicionar o vídeo para cortar quadro.'));
       };
 
       const timer = setTimeout(() => {
@@ -4039,18 +4071,18 @@ window.addEventListener('pagehide', () => {
     intervaloUsadoNaExtracao = intervalo;
 
     const tempos = [];
-    for (let t = 0; t <= gifDur + 0.0001; t += intervalo) {
-      if (t > gifDur) break;
-      tempos.push(Number(t.toFixed(3)));
+    const passos = Math.floor(gifDur / intervalo);
+    for (let i = 0; i <= passos; i++) {
+      const t = Math.min(gifDur, Number((i * intervalo).toFixed(3)));
+      tempos.push(t);
     }
-    if (!tempos.length) tempos.push(0);
 
     extraindo = true;
     cancelarExtracaoFlag = false;
     pararPreviewAnimada();
     revogarDownloadsGif();
     saidaEl.replaceChildren();
-    quadrosExtraidos = [];
+    liberarQuadrosExtraidos();
     gradeQuadros.replaceChildren();
 
     inputArquivo.disabled = true;
@@ -4058,36 +4090,51 @@ window.addEventListener('pagehide', () => {
     btnExtrair.disabled = true;
     btnExtrair.classList.add('ocupado');
     spinExtrair.hidden = false;
-    txtBtnExtrair.textContent = 'Extraindo quadros…';
+    txtBtnExtrair.textContent = 'Cortando quadros…';
 
     btnCancelarExtracao.hidden = false;
     btnCancelarExtracao.disabled = false;
-    btnCancelarExtracao.textContent = 'Cancelar extração';
+    btnCancelarExtracao.textContent = 'Cancelar corte';
 
     progBox.hidden = false;
     progBar.value = 0;
     progPct.textContent = '0%';
-    progTxt.textContent = `Extraindo 0 de ${tempos.length} quadros…`;
-    mostrarStatusGif('Extraindo quadros do vídeo. Mantenha esta aba aberta.');
+    progTxt.textContent = `Cortando 0 de ${tempos.length} quadros…`;
+    mostrarStatusGif('Cortando quadros do vídeo. Mantenha esta aba aberta.');
 
     try {
       videoFonte.pause();
+
+      const canvasTrabalho = document.createElement('canvas');
+      canvasTrabalho.width = gifOutW;
+      canvasTrabalho.height = gifOutH;
+      const ctxTrabalho = canvasTrabalho.getContext('2d', { alpha: false });
 
       for (let i = 0; i < tempos.length; i++) {
         if (cancelarExtracaoFlag) break;
 
         await buscarTempoGif(tempos[i]);
+        ctxTrabalho.drawImage(videoFonte, 0, 0, gifOutW, gifOutH);
 
         const cv = document.createElement('canvas');
         cv.width = gifOutW;
         cv.height = gifOutH;
-        const ctx = cv.getContext('2d', { alpha: false });
-        ctx.drawImage(videoFonte, 0, 0, gifOutW, gifOutH);
+        cv.getContext('2d', { alpha: false }).drawImage(canvasTrabalho, 0, 0);
+
+        let bitmap = cv;
+        if (typeof createImageBitmap === 'function') {
+          try {
+            bitmap = await createImageBitmap(cv);
+          } catch (_) {
+            bitmap = cv;
+          }
+        }
 
         quadrosExtraidos.push({
           index: i + 1,
           time: tempos[i],
           canvas: cv,
+          bitmap,
           selected: true
         });
 
@@ -4095,21 +4142,21 @@ window.addEventListener('pagehide', () => {
         const pct = Math.floor(fracao * 100);
         progBar.value = fracao;
         progPct.textContent = `${pct}%`;
-        progTxt.textContent = `Quadro ${i + 1} de ${tempos.length} extraído (${formatarNumeroBR(tempos[i], 1)} s).`;
+        progTxt.textContent = `Quadro ${i + 1} de ${tempos.length} cortado (${formatarNumeroBR(tempos[i], 1)} s).`;
 
-        if (i % 4 === 0) {
+        if (i % 8 === 0) {
           await new Promise(r => setTimeout(r, 0));
         }
       }
 
       if (cancelarExtracaoFlag) {
         mostrarStatusGif(
-          `Extração cancelada. ${quadrosExtraidos.length} quadro(s) capturados até o momento.`,
+          `Corte cancelado. ${quadrosExtraidos.length} quadro(s) capturados até o momento.`,
           'erro'
         );
       } else {
         mostrarStatusGif(
-          `Extração concluída: ${quadrosExtraidos.length} quadros prontos. Confira a prévia animada e clique em "Gerar GIF animado".`,
+          `Corte concluído: ${quadrosExtraidos.length} quadros prontos. Veja a prévia logo abaixo e clique em "Gerar GIF animado".`,
           'ok'
         );
       }
@@ -4119,13 +4166,14 @@ window.addEventListener('pagehide', () => {
           aplicarRegraAlternados();
         }
         previewRodando = true;
+        previewIndiceAtual = 0;
         btnTogglePreview.textContent = 'Pausar prévia';
       }
 
       atualizarInterfaceSelecao();
 
     } catch (err) {
-      mostrarStatusGif(`Falha ao extrair quadros: ${err.message || 'erro desconhecido'}`, 'erro');
+      mostrarStatusGif(`Falha ao cortar quadros: ${err.message || 'erro desconhecido'}`, 'erro');
     } finally {
       extraindo = false;
       inputArquivo.disabled = false;
@@ -4133,7 +4181,7 @@ window.addEventListener('pagehide', () => {
       btnExtrair.disabled = false;
       btnExtrair.classList.remove('ocupado');
       spinExtrair.hidden = true;
-      txtBtnExtrair.textContent = 'Extrair quadros novamente';
+      txtBtnExtrair.textContent = 'Cortar quadros novamente';
       btnCancelarExtracao.hidden = true;
       btnGerar.disabled = quadrosExtraidos.filter(q => q.selected).length === 0;
     }
@@ -4321,7 +4369,7 @@ window.addEventListener('pagehide', () => {
       // Graphic Control Extension
       out.push(
         0x21, 0xf9, 0x04,
-        0x04, // disposal: restore to background
+        0x04,
         delayCentisegundos & 0xff,
         (delayCentisegundos >> 8) & 0xff,
         0x00, 0x00
@@ -4343,7 +4391,9 @@ window.addEventListener('pagehide', () => {
         aoProgresso((idx + 1) / quadrosSelecionados.length, idx + 1, quadrosSelecionados.length);
       }
 
-      await new Promise(r => setTimeout(r, 0));
+      if (idx % 6 === 0) {
+        await new Promise(r => setTimeout(r, 0));
+      }
     }
 
     // GIF Trailer
@@ -4464,6 +4514,7 @@ window.addEventListener('pagehide', () => {
   window.addEventListener('pagehide', () => {
     pararPreviewAnimada();
     revogarDownloadsGif();
+    liberarQuadrosExtraidos();
     if (gifUrlOrigem) {
       try { URL.revokeObjectURL(gifUrlOrigem); } catch (_) {}
     }
